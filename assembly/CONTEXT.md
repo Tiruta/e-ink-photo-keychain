@@ -2,7 +2,7 @@
 
 One job: build the FreeCAD model of the display module and the XIAO back to back, the cable space between them and the 3D-printable enclosure, from the assembly spec.
 
-**Where it stands:** the Status line of `../specs/module-assembly-SPEC.md`. While it says Draft, the work is the spec, not the model: nothing is built here yet (started 2026-12-12).
+**Where it stands:** the Status line of `../specs/module-assembly-SPEC.md`. v0.6 (2026-12-13) is Ready for the design build; nothing is built here yet. The glass size (A5) must be measured before anything is printed, not before the build.
 
 ## Inputs
 - Reference (every run): `../specs/module-assembly-SPEC.md` (the whole job: decisions, Givens, open questions in §6, builder instructions in §7, findings in Appendix A)
