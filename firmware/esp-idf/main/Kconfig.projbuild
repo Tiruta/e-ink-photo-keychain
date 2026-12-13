@@ -1,0 +1,52 @@
+menu "Keychain"
+
+    choice KEYCHAIN_MODE
+        prompt "Firmware mode (C11)"
+        default KEYCHAIN_MODE_SYSTEM
+        help
+            DISPLAY_TEST: no WiFi. Shows six colour bands at boot, then each BOOT press shows the
+            next embedded frame (Waveshare factory frame, then out/face.bin). US-1, US-2.
+            SYSTEM: open WiFi network, captive portal, upload page and POST /upload. US-3 to US-8.
+
+        config KEYCHAIN_MODE_DISPLAY_TEST
+            bool "DISPLAY_TEST"
+        config KEYCHAIN_MODE_SYSTEM
+            bool "SYSTEM"
+    endchoice
+
+    choice KEYCHAIN_CAPTIVE_PLAN
+        prompt "Captive-portal plan (C16, system mode)"
+        default KEYCHAIN_CAPTIVE_PLAN_A
+        help
+            Plan A (popup): DNS answers every name with the keychain, DHCP advertises the
+            captive-portal URL, and the phones' detection URLs are redirected to the page.
+            Plan B (no popup): the detection URLs get their "online" answers; the user opens
+            http://192.168.4.1 in the browser.
+
+        config KEYCHAIN_CAPTIVE_PLAN_A
+            bool "Plan A (popup)"
+        config KEYCHAIN_CAPTIVE_PLAN_B
+            bool "Plan B (no popup)"
+    endchoice
+
+    choice KEYCHAIN_CLEAR_BEFORE_IMAGE
+        prompt "CLEAR_BEFORE_IMAGE (C23, system mode)"
+        default KEYCHAIN_CLEAR_OFF
+        help
+            WHITE: each upload runs a full white refresh, then the image refresh, both inside
+            the same held response (about 2 x 27 s).
+
+        config KEYCHAIN_CLEAR_OFF
+            bool "OFF"
+        config KEYCHAIN_CLEAR_WHITE
+            bool "WHITE"
+    endchoice
+
+    config KEYCHAIN_DEBUG_REFRESH_NEVER_ENDS
+        bool "Debug: the refresh never finishes (AC-11 watchdog test)"
+        default n
+        help
+            The refresh task stops after PWR high and never completes, so the G4 watchdog must
+            restart the keychain 300 s after the upload (or BOOT press) started. Never ship this.
+
+endmenu

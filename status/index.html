@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project status</title>
+<meta name="claude:search" content="Status board for an e-ink photo keychain build: every output so far, grouped into hardware 3D models, firmware and software builds, and specs. Shows rendered previews of the display module CAD and a screenshot of the photo upload page, with spec versions, build dates and check verdicts. Reads like an engineering drawing register or build tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: terse engineering register; facts, verdicts, dates.
+   IDEA: a drawing register / release sheet, one row per deliverable, title-block header.
+   PICTURE: the rendered display module (front + back) and the live upload page screenshot.
+   COLOUR and TYPE: e-paper ground, ink black; status uses the panel's own Spectra 6 inks. IBM Plex Sans + Mono for numbers.
+   LAYOUT: title block, phase strip, then three sections: hardware, firmware/software, specs; refresh note last. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e7e1,#15161a);--card:light-dark(#f6f5f1,#1d1f24);--ink:light-dark(#1a0d23,#ecebe6);--mute:light-dark(#5d5a63,#a3a1a8);--line:light-dark(#cfccc3,#33353c);
+--green:light-dark(#28523a,#7fbf95);--yellow:light-dark(#8a7800,#e3cd2a);--red:light-dark(#9a1c0c,#ff7a66);--blue:light-dark(#00458b,#7fb0ec);
+--gbg:light-dark(#dbe7de,#1f3327);--ybg:light-dark(#efe7b4,#3a3415);--rbg:light-dark(#f2d6d0,#3d1f1b);--bbg:light-dark(#d3e0ef,#1a2a3d);--nbg:light-dark(#e0ded7,#2a2c31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:24px;margin:48px 0 14px;font-weight:600}
+h3{font-size:18px;margin:0;font-weight:600}
+.mono,td.n{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px}
+.tb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.tb dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font-size:14px}.tb dt{color:var(--mute)}.tb dd{margin:0}
+.lede{margin:14px 0 0;color:var(--mute);max-width:70ch}
+.phases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:22px}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px}
+.ph b{display:block;font-weight:600}.ph span{color:var(--mute);font-size:13px}
+.ph i{display:block;height:5px;border-radius:3px;margin-bottom:8px;background:var(--line)}
+.ph.g i{background:var(--green)}.ph.y i{background:var(--yellow)}
+.chip{display:inline-block;font-size:13px;font-weight:500;padding:2px 9px;border-radius:99px;white-space:nowrap;background:var(--nbg);color:var(--mute)}
+.chip.g{background:var(--gbg);color:var(--green)}.chip.y{background:var(--ybg);color:var(--yellow)}.chip.r{background:var(--rbg);color:var(--red)}.chip.b{background:var(--bbg);color:var(--blue)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:18px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-bottom:14px}
+.item.flat{grid-template-columns:minmax(0,1fr)}
+.head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.pics figure,.shot figure{margin:0}
+.pics img{width:100%;display:block;border-radius:6px;background:#f8f8f8;aspect-ratio:5/4;object-fit:cover}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+ul.facts{margin:8px 0 0;padding-left:18px}ul.facts li{margin:3px 0}
+.shot{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:12px;align-content:start}
+.shot img{width:100%;display:block;border-radius:6px;border:1px solid var(--line)}
+.shot .tall{max-height:440px;object-fit:cover;object-position:top}
+.empty{border-style:dashed;background:transparent}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:500;color:var(--mute)}tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap}
+code{font-family:"IBM Plex Mono",monospace;font-size:.88em;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute)}
+details{margin-top:44px;border-top:2px solid var(--ink);padding-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details ol{padding-left:20px}details li{margin:4px 0}
+@media(max-width:820px){.item{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.tb{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.shot{grid-template-columns:minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="tb">
+  <div>
+    <h1>Project status</h1>
+    <p class="lede">E-ink photo keychain: Waveshare 1.54" Spectra 6 (E) + XIAO ESP32-C6. Everything built so far passes its automated checks except one upload-page AC; no device ACs have been run on the XIAO yet.</p>
+  </div>
+  <dl class="mono">
+    <dt>As of</dt><dd>2026-12-10</dd>
+    <dt>Source</dt><dd>project folder, on disk</dd>
+    <dt>Bench sessions</dt><dd>0 on XIAO</dd>
+  </dl>
+</header>
+
+<div class="phases" aria-label="Phases from the prototype plan">
+  <div class="ph y"><i></i><b>1 Bench bring-up</b><span>Panel done on Pi 4; XIAO port pending</span></div>
+  <div class="ph g"><i></i><b>2 Upload page</b><span>Built 11-28</span></div>
+  <div class="ph g"><i></i><b>3 Firmware</b><span>Both builds 12-06</span></div>
+  <div class="ph"><i></i><b>4 Ghosting soak</b><span>Not started</span></div>
+  <div class="ph"><i></i><b>5 Case v1</b><span>Not started; module CAD ready</span></div>
+  <div class="ph"><i></i><b>6 Custom PCB</b><span>Not started</span></div>
+</div>
+
+<h2>Hardware 3D models</h2>
+
+<article class="item">
+  <div>
+    <div class="head"><h3>Display module (panel + driver board)</h3><span class="chip g">Current with spec v0.7</span><span class="chip y">AC-10 needs bench</span></div>
+    <ul class="facts">
+      <li>FreeCAD 1.1.4, built 2026-12-07 from <code>module-cad-SPEC.md</code> v0.7. 15 parts, 38 solids.</li>
+      <li>Automated ACs 12/12 pass (<code>cad/check.md</code>). AC-10, model vs the real module with calipers, is yours.</li>
+      <li>Includes the v0.7 <code>KeepOut_Passives</code> block (20 × 26 × 1 mm, red in the back view).</li>
+      <li>Outputs: <code>cad/module.FCStd</code>, <code>cad/module.step</code> (AP214, no part names: MCP export limit).</li>
+      <li class="note"><code>module.FCStd</code> was saved again 2026-12-08 00:04, 52 min after the STEP and report. Geometry change unknown; re-export the STEP if it matters.</li>
+      <li class="note">Earlier FreeCAD build (spec v0.5) archived in <code>cad/_archive/freecad-v0.5/</code>.</li>
+    </ul>
+  </div>
+  <div class="pics">
+    <figure><img src="img/module-front.png" alt="Rendered display module, front: grey glass, white active area, blue PCB, orange FPC fold"><figcaption>Front</figcaption></figure>
+    <figure><img src="img/module-back.png" alt="Rendered display module, back: connector blocks, passives keep-out, four hex spacers"><figcaption>Back (keep-outs translucent)</figcaption></figure>
+  </div>
+</article>
+
+<article class="item flat">
+  <div>
+    <div class="head"><h3>Display module, OpenSCAD route</h3><span class="chip">Skipped</span><span class="chip r">Archived build stale: v0.1 vs spec v0.2</span></div>
+    <ul class="facts">
+      <li>You picked FreeCAD on 2026-12-07; <code>cad/CONTEXT-openscad.md</code> says build nothing unless reopened.</li>
+      <li>The v0.1 build (14 STLs, all ACs pass) sits in <code>cad/_archive/openscad-v0.1/</code>. It lacks the passives block added in spec v0.2.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="item flat empty">
+  <div class="head"><h3>Case v1 (printed)</h3><span class="chip">Not started</span></div>
+  <p class="note" style="margin:0">No folder or spec yet. Plan: sized to the raw panel (37.32 × 31.8 × ~1 mm) + cover lens, drawn against the module CAD.</p>
+</article>
+<article class="item flat empty">
+  <div class="head"><h3>Custom PCB</h3><span class="chip">Not started</span></div>
+  <p class="note" style="margin:0">No folder or spec yet. Plan: FPC connector + panel boost + ESP32 module (C6 or C3, open) + USB-C, then case v2. A vendor model <code>cad/xiao-nrf52840-plus-v2.step</code> is on disk but no spec references it.</p>
+</article>
+
+<h2>Firmware and software</h2>
+
+<article class="item">
+  <div>
+    <div class="head"><h3>Upload page</h3><span class="chip r">AC-12(b) fails</span><span class="chip y">AC-4, AC-11, AC-13 need device</span></div>
+    <ul class="facts">
+      <li>One self-contained <code>web/index.html</code> (37.9 KB): crop, Spectra 6 dither, 4 bpp pack, send. Built 2026-11-28 (spec v0.4 era); bumps since (v0.5–v0.7) change no behaviour.</li>
+      <li>Automated run (Chrome 158): 14 of 15 pass. Fail: AC-12(b), brightness down on mid-grey, "black count fell at −30".</li>
+      <li><code>out/check.md</code> was never written; verdict taken from <code>out/test-report.json</code>.</li>
+      <li>Palette: 1.54" candidate (blue, green differ) measured 2026-12-01, waiting on your A/B pick (AC-11).</li>
+    </ul>
+  </div>
+  <div class="shot">
+    <figure><img class="tall" src="img/upload-page.png" alt="Upload page on a 390 px phone with a test photo loaded: crop view, dithered preview, brightness and contrast sliders, Send to keychain"><figcaption>Phone, test photo loaded</figcaption></figure>
+    <div>
+      <figure><img src="img/face-preview.png" alt="Dithered six-colour preview of the face test photo"><figcaption><code>out/face.png</code>, shown upright on the Pi 4 bench</figcaption></figure>
+      <figure style="margin-top:10px"><img src="img/dither-comparison.png" alt="Dither comparison, chroma weight 1 on top and 10 below"><figcaption>Dither comparison, chroma 1 (top) vs 10</figcaption></figure>
+    </div>
+  </div>
+</article>
+
+<article class="item flat">
+  <div>
+    <div class="head"><h3>Keychain firmware</h3><span class="chip g">Both builds pass automated ACs</span><span class="chip y">AC-5 to AC-13, AC-15 need device</span></div>
+    <table class="stack">
+      <thead><tr><th>Build</th><th>Built</th><th>Toolchain</th><th>Flash use</th><th>Automated</th></tr></thead>
+      <tbody>
+        <tr><td>ESP-IDF</td><td class="n">2026-12-06 · v0.5</td><td>ESP-IDF v6.1.1</td><td class="n">16.9 % / 66.3 %</td><td>AC-1 8/8 variants, AC-2 11/11 vs mock, AC-3, AC-4, AC-14</td></tr>
+        <tr><td>Arduino</td><td class="n">2026-12-06 · v0.5</td><td>arduino-cli 1.5.1, esp32 core 4.0.0</td><td class="n">24.6 % / 85.2 %</td><td>AC-1 8/8 variants, AC-2 11/11 vs mock, AC-3, AC-4, AC-14</td></tr>
+      </tbody>
+    </table>
+    <ul class="facts">
+      <li>Two modes (display test, full system), captive-portal plans A/B, clear-before-image off/white: 8 variants per framework, plus a watchdog hang test build.</li>
+      <li>Upload contract shared by both: <code>firmware/CONTRACT.md</code> + <code>contract_test.py</code> (2026-11-29).</li>
+      <li>Panel driver, colour codes, packing and BUSY polarity confirmed on the Pi 4 bench (2026-12-01); nothing flashed to the XIAO yet.</li>
+      <li>Ready to send: 8 photo frames in <code>frames/</code> (28,800 B each).</li>
+    </ul>
+  </div>
+</article>
+
+<h2>Specs</h2>
+<table class="stack">
+  <thead><tr><th>Spec</th><th>Version</th><th>File saved</th><th>Status line</th><th>Build vs spec</th></tr></thead>
+  <tbody>
+    <tr><td><code>upload-page-SPEC.md</code></td><td class="n">0.7 · 2026-12-05</td><td class="n">2026-12-05</td><td>Ready for a v1 build</td><td><span class="chip g">OK</span> built at v0.4; later bumps paths only</td></tr>
+    <tr><td><code>firmware-SPEC.md</code></td><td class="n">0.5 · 2026-12-05</td><td class="n">2026-12-05</td><td>Ready for a v1 build</td><td><span class="chip g">Current</span> both builds v0.5</td></tr>
+    <tr><td><code>module-cad-SPEC.md</code></td><td class="n">0.7 · 2026-12-07</td><td class="n">2026-12-07</td><td>Ready for a v1 build</td><td><span class="chip g">Current</span> FreeCAD build v0.7</td></tr>
+    <tr><td><code>module-cad-openscad-SPEC.md</code></td><td class="n">0.2 · 2026-12-07</td><td class="n">2026-12-07</td><td>Ready for a v1 build (route skipped)</td><td><span class="chip r">Stale</span> archived build v0.1</td></tr>
+    <tr><td>Case v1, custom PCB</td><td class="n">—</td><td class="n">—</td><td>No spec</td><td><span class="chip">Not started</span></td></tr>
+  </tbody>
+</table>
+
+<details>
+  <summary>How to refresh this page</summary>
+  <ol>
+    <li>Ask Claude in the project to "refresh Project status". It follows <code>status/CONTEXT.md</code>.</li>
+    <li>Previews: <code>python -I _tools/status_previews.py</code> (FreeCAD → STL → OpenSCAD renders, headless Chrome screenshot) rewrites <code>status/img/</code>.</li>
+    <li>Facts: re-read the "Status from disk" sources in <code>CONTEXT.md</code>, edit <code>status/index.html</code>, then republish to the same artifact if you want it published.</li>
+  </ol>
+</details>
+
+</div>
+</body>
+</html>

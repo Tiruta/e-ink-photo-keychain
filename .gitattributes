@@ -1,0 +1,2 @@
+# Store every file byte for byte (panel frames, CAD and vendor snapshots must not get line-ending changes)
+* -text

@@ -1,0 +1,3 @@
+pass
+esp-idf: pass (2026-12-06, spec v0.5, ESP-IDF v6.1.1): AC-1 8/8 variants 0 errors 0 project warnings (16.9 % / 66.3 % of partition), AC-2 11/11 vs mock, AC-3 page byte-identical, AC-4, AC-14. Device ACs AC-5 to AC-13, AC-15 → bench/. Details: firmware/esp-idf/BUILD-REPORT.md
+arduino: pass (2026-12-06, spec v0.5, arduino-cli 1.5.1, esp32 core 4.0.0 = ESP-IDF v6.1.1, ESPAsyncWebServer 3.12.1, AsyncTCP 3.6.1): AC-1 8/8 variants 0 errors 0 project warnings (24.6 % / 85.2 % of partition), AC-2 11/11 vs mock, AC-3 page byte-identical and found in all system app images, AC-4, AC-14. Device ACs AC-5 to AC-13, AC-15 → bench/. Details: firmware/arduino/build/matrix-report.json

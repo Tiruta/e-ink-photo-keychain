@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Keychain photo</title>
+<style>
+  :root {
+    --ink: #1d1b22; --muted: #5d5a66; --line: #d9d6df; --bg: #f6f5f2; --card: #ffffff;
+    --accent: #1f5fae; --accent-ink: #ffffff; --ok: #1d6b3a; --warn: #8a5a00; --bad: #a3261b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); background: var(--bg);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  main { max-width: 440px; margin: 0 auto; padding: 16px 16px 40px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 4px; line-height: 1.25; }
+  h2 { font-size: 1.05rem; margin: 22px 0 4px; }
+  p { margin: 4px 0; line-height: 1.4; }
+  .hint { color: var(--muted); font-size: .92rem; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px;
+    margin: 14px 0 0; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 600;
+    cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent;
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.small { min-height: 40px; font-size: .92rem; font-weight: 500; }
+  .btn[disabled], .btn.disabled { opacity: .45; cursor: default; pointer-events: none; }
+  .row { display: flex; gap: 10px; }
+  .row .btn { margin-top: 10px; }
+  #cropBox {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; margin-top: 8px; border-radius: 6px;
+    overflow: hidden; background: #222; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #cropCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  #cropBox::after { content: ""; position: absolute; inset: 0; border: 2px solid rgba(255,255,255,.85);
+    border-radius: 6px; pointer-events: none; }
+  #previewWrap { display: flex; justify-content: center; margin-top: 8px; }
+  #preview { width: min(72vw, 300px); height: auto; aspect-ratio: 1 / 1; image-rendering: pixelated;
+    border-radius: 4px; box-shadow: 0 0 0 6px #e4e1da, 0 2px 10px rgba(0,0,0,.18); }
+  .slider { display: grid; grid-template-columns: 6.5em 1fr 2.6em; align-items: center; gap: 8px; margin-top: 12px; }
+  .slider label { font-weight: 600; font-size: .95rem; }
+  .slider output { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  #status { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--card);
+    border: 1px solid var(--line); display: none; }
+  #status[data-state="sending"], #status[data-state="slow"] { display: block; border-color: var(--warn); }
+  #status[data-state="success"] { display: block; border-color: var(--ok); }
+  #status[data-state="error"] { display: block; border-color: var(--bad); }
+  #status[data-state="confirm"], #status[data-state="cancelled"] { display: block; }
+  #statusText { font-weight: 600; }
+  #statusDetail { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+  .bar { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  .bar > div { height: 100%; width: 0; background: var(--warn); transition: width .25s linear; }
+  .error { color: var(--bad); font-weight: 600; margin-top: 10px; }
+  details { margin-top: 30px; color: var(--muted); }
+  summary { cursor: pointer; padding: 6px 0; }
+  [hidden] { display: none !important; }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<!--
+  CONFIG TABLE (spec C6). Every panel and timing fact lives here and nowhere else (US-6).
+  It is plain JSON so the test tools can read the same values.
+
+  panel.width, panel.height   G1, G2: 240 x 240 px (Waveshare 1.54" e-Paper (E) docs)
+  panel.bitsPerPixel          G3: 4 bits per pixel, two pixels per byte. Frame = G4 = w*h*bpp/8 = 28,800 bytes.
+  panel.rotation              Clockwise rotation (0, 90, 180, 270) applied to the image before packing.
+                              Not a Given; 0 until hardware bring-up says otherwise.
+  panel.nibbleOrder           "firstPixelHigh": row-major from the top-left pixel, the first pixel of each
+                              pair in the high nibble (A1). Matches Paint_SetPixel in the Waveshare
+                              1.54" (E) ESP32 demo (GUI_Paint.cpp). Alternative: "firstPixelLow".
+  palette[].rgb               G5: measured Spectra 6 palette, epaper-dithering v0.6.3 SPECTRA_7_3_6COLOR
+                              (measured on a 7.3" panel). Used for dithering and the preview.
+  palette[].code              G6: colour index codes, read 2026-11-28 from EPD_1in54e.h in the Waveshare
+                              1.54" (E) ESP32 demo (waveshareteam/1.54inch_e-Paper_E, commit c47e06c).
+  palette[].role              Which ink each entry is. Used by the colour mapping; do not rename.
+  timing.refreshS             G7: full refresh time, 27 s.
+  timing.minIntervalS         G8: minimum interval between refreshes, 180 s (shown in the "too soon" question).
+  timing.takingLongerAfterS   A10: after 60 s the page says "taking longer than expected".
+  timing.watchdogS            G9: firmware watchdog, 300 s.
+  timing.watchdogMarginS      A10: margin after G9 before the page says "the keychain restarted", 30 s.
+  upload.path, forceQuery     A6, A7: POST /upload, and POST /upload?force=1 after the user confirms.
+-->
+<script type="application/json" id="keychain-config">
+{
+  "panel": { "width": 240, "height": 240, "bitsPerPixel": 4, "rotation": 0, "nibbleOrder": "firstPixelHigh" },
+  "palette": [
+    { "role": "black",  "rgb": [26, 13, 35],    "code": 0 },
+    { "role": "white",  "rgb": [185, 202, 205], "code": 1 },
+    { "role": "yellow", "rgb": [202, 184, 0],   "code": 2 },
+    { "role": "red",    "rgb": [121, 9, 0],     "code": 3 },
+    { "role": "blue",   "rgb": [0, 69, 139],    "code": 5 },
+    { "role": "green",  "rgb": [40, 82, 57],    "code": 6 }
+  ],
+  "timing": { "refreshS": 27, "minIntervalS": 180, "takingLongerAfterS": 60, "watchdogS": 300, "watchdogMarginS": 30 },
+  "upload": { "path": "/upload", "forceQuery": "force=1" }
+}
+</script>
+
+<main>
+  <h1 data-s="heading"></h1>
+  <p class="hint" data-s="intro"></p>
+
+  <input type="file" id="file" accept="image/*">
+  <label class="btn primary" id="pickBtn" for="file" data-s="choosePhoto"></label>
+  <p id="pickMsg" class="hint" hidden></p>
+  <p id="pickError" class="error" role="alert" hidden></p>
+
+  <section id="edit" hidden>
+    <h2 data-s="cropHeading"></h2>
+    <p class="hint" data-s="cropHint"></p>
+    <div id="cropBox"><canvas id="cropCanvas"></canvas></div>
+
+    <h2 data-s="previewHeading"></h2>
+    <p class="hint" data-s="previewHint"></p>
+    <div id="previewWrap"><canvas id="preview" width="240" height="240"></canvas></div>
+
+    <div class="slider">
+      <label for="brightness" data-s="brightness"></label>
+      <input type="range" id="brightness" min="-100" max="100" step="10" value="0">
+      <output id="brightnessOut" for="brightness">0</output>
+    </div>
+    <div class="slider">
+      <label for="contrast" data-s="contrast"></label>
+      <input type="range" id="contrast" min="-100" max="100" step="10" value="0">
+      <output id="contrastOut" for="contrast">0</output>
+    </div>
+    <div class="row"><button type="button" class="btn small" id="resetAdjust" data-s="resetAdjust"></button>
+      <label class="btn small" id="changeBtn" for="file" data-s="changePhoto"></label></div>
+
+    <button type="button" class="btn primary" id="send" data-s="send"></button>
+    <div id="status" role="status" aria-live="polite" data-state="idle">
+      <p id="statusText"></p>
+      <p id="statusDetail"></p>
+      <div class="bar" id="statusBar" hidden><div></div></div>
+      <div class="row" id="confirmRow" hidden>
+        <button type="button" class="btn primary small" id="confirmYes" data-s="updateAnyway"></button>
+        <button type="button" class="btn small" id="confirmNo" data-s="notNow"></button>
+      </div>
+    </div>
+
+    <details id="testing">
+      <summary data-s="testingSummary"></summary>
+      <button type="button" class="btn small" id="downloadBin" data-s="downloadBin"></button>
+      <button type="button" class="btn small" id="downloadPng" data-s="downloadPng"></button>
+    </details>
+  </section>
+</main>
+
+<script>
+'use strict';
+(function () {
+
+// ======================================================================= STRINGS (spec C15)
+// Every user-visible text. {name} placeholders are filled in at run time.
+var STRINGS = {
+  pageTitle: 'Keychain photo',
+  heading: 'Put a photo on your keychain',
+  intro: 'Keep the keychain plugged in to USB power, and keep your phone connected to the keychain’s WiFi.',
+  choosePhoto: 'Choose a photo',
+  changePhoto: 'Different photo',
+  opening: 'Opening your photo…',
+  decodeError: 'Sorry, this photo couldn’t be opened. Try another one. JPEG and PNG photos work best.',
+  cropHeading: '1. Pick the part to show',
+  cropHint: 'Drag to move. Pinch to zoom (on a computer, scroll).',
+  previewHeading: '2. How it will look',
+  previewHint: 'The keychain has only six soft colours, so this is a close guess.',
+  brightness: 'Brightness',
+  contrast: 'Contrast',
+  resetAdjust: 'Reset',
+  send: 'Send to keychain',
+  sending: 'Updating your keychain… keep it plugged in.',
+  slow: 'Taking longer than expected. Keep it plugged in. It will restart itself within 5 minutes if something went wrong.',
+  restarted: 'The keychain restarted or the connection was lost. Reconnect to its WiFi and try again. If your photo already appeared, you’re done.',
+  elapsed: '{n} s so far. Don’t unplug the keychain.',
+  success: 'Done! Your photo is on the keychain. You can unplug it now.',
+  unreachable: 'Can’t reach the keychain. Check that your phone is connected to the keychain’s WiFi, then tap Send again.',
+  badSize: 'The keychain didn’t accept the photo. Tap Send to try again. If it keeps happening, reload this page.',
+  busy: 'The keychain is busy updating its screen. Wait a minute, then tap Send again.',
+  httpOther: 'Something went wrong on the keychain (code {code}). Wait a moment, then tap Send again.',
+  tooSoon: 'This keychain was updated {ago} ago. Its screen should rest about {rest} between updates. Update anyway?',
+  tooSoonUnknown: 'This keychain was updated a moment ago. Its screen should rest about {rest} between updates. Update anyway?',
+  updateAnyway: 'Update anyway',
+  notNow: 'Not now',
+  cancelled: 'Not sent. Tap Send when you’re ready.',
+  seconds: '{n} seconds', second: '1 second', minutes: '{n} minutes', minute: '1 minute',
+  leaveWarning: 'Your keychain is still updating. Leaving now may interrupt it.',
+  testingSummary: 'For testing',
+  downloadBin: 'Download frame (.bin)',
+  downloadPng: 'Download preview (.png)',
+  binFileName: 'keychain-frame.bin',
+  pngFileName: 'keychain-preview.png'
+};
+
+function t(key, vars) {
+  var s = STRINGS[key];
+  if (vars) for (var k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
+  return s;
+}
+
+// ======================================================================= CONFIG (spec C6)
+var CONFIG = JSON.parse(document.getElementById('keychain-config').textContent);
+var WORK_MAX = 2048;   // longest side of the decoded working copy, px (memory limit on phones)
+var MAX_ZOOM = 6;      // largest zoom; at 6x the crop of a 2048 x 1536 copy is still >= 256 px
+
+// ======================================================================= colour maths
+function srgbToLinear(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+function linearToOklab(r, g, b) {
+  var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  var m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  var s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+          1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+          0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
+function rgbToOklab(c) { return linearToOklab(srgbToLinear(c[0]), srgbToLinear(c[1]), srgbToLinear(c[2])); }
+function mixOklab(c1, c2) {  // 50/50 mix of two inks, in linear light
+  return linearToOklab((srgbToLinear(c1[0]) + srgbToLinear(c2[0])) / 2,
+                       (srgbToLinear(c1[1]) + srgbToLinear(c2[1])) / 2,
+                       (srgbToLinear(c1[2]) + srgbToLinear(c2[2])) / 2);
+}
+
+// Everything derived from the config, rebuilt on each render so a config change takes effect at once.
+function derive(cfg) {
+  var p = cfg.panel;
+  if (p.bitsPerPixel !== 4) throw new Error('Only 4 bits per pixel is supported');
+  if (p.width !== p.height && (p.rotation === 90 || p.rotation === 270)) throw new Error('90/270 rotation needs a square panel');
+  if ([0, 90, 180, 270].indexOf(p.rotation) < 0) throw new Error('rotation must be 0, 90, 180 or 270');
+  if (p.nibbleOrder !== 'firstPixelHigh' && p.nibbleOrder !== 'firstPixelLow') throw new Error('bad nibbleOrder');
+  var lab = [], byRole = {}, codeToIndex = {};
+  cfg.palette.forEach(function (e, i) {
+    if (!(e.code >= 0 && e.code <= 15 && e.code === Math.floor(e.code))) throw new Error('colour code must be 0..15');
+    if (codeToIndex[e.code] !== undefined) throw new Error('duplicate colour code ' + e.code);
+    codeToIndex[e.code] = i;
+    lab.push(rgbToOklab(e.rgb));
+    byRole[e.role] = e;
+  });
+  ['black', 'white', 'yellow', 'red', 'blue', 'green'].forEach(function (r) {
+    if (!byRole[r]) throw new Error('palette needs a "' + r + '" entry');
+  });
+  // Corners of the RGB cube mapped onto the panel's inks (see gamutMap). Cyan and magenta have
+  // no ink, so they map to a 50/50 mix of the two inks next to them.
+  var corner = {
+    K: rgbToOklab(byRole.black.rgb), W: rgbToOklab(byRole.white.rgb),
+    R: rgbToOklab(byRole.red.rgb), G: rgbToOklab(byRole.green.rgb), B: rgbToOklab(byRole.blue.rgb),
+    Y: rgbToOklab(byRole.yellow.rgb),
+    C: mixOklab(byRole.green.rgb, byRole.blue.rgb), M: mixOklab(byRole.red.rgb, byRole.blue.rgb)
+  };
+  return { W: p.width, H: p.height, lab: lab, corner: corner, codeToIndex: codeToIndex,
+           codes: cfg.palette.map(function (e) { return e.code; }),
+           rgb: cfg.palette.map(function (e) { return e.rgb; }),
+           rotation: p.rotation, highFirst: p.nibbleOrder === 'firstPixelHigh',
+           frameBytes: p.width * p.height * p.bitsPerPixel / 8 };
+}
+
+// ======================================================================= image pipeline
+// 1. Crop + resample: area-average (box filter) of the crop square down to W x H. Deterministic,
+//    same result in every browser.
+function axisWeights(start, len, n, size) {
+  var f = len / n, out = [];
+  for (var i = 0; i < n; i++) {
+    var a = start + i * f, b = a + f, ks = [], ws = [], sum = 0;
+    for (var k = Math.floor(a); k < Math.ceil(b); k++) {
+      var w = Math.min(b, k + 1) - Math.max(a, k);
+      if (w <= 0) continue;
+      ks.push(Math.min(size - 1, Math.max(0, k))); ws.push(w); sum += w;
+    }
+    for (var j = 0; j < ws.length; j++) ws[j] /= sum;
+    out.push({ k: ks, w: ws });
+  }
+  return out;
+}
+function cropResample(src, sx, sy, side, W, H) {
+  var wx = axisWeights(sx, side, W, src.w), wy = axisWeights(sy, side, H, src.h);
+  var y0 = src.h, y1 = 0, i, j, n;
+  for (i = 0; i < H; i++) { y0 = Math.min(y0, wy[i].k[0]); y1 = Math.max(y1, wy[i].k[wy[i].k.length - 1]); }
+  var rows = y1 - y0 + 1, tmp = new Float32Array(rows * W * 3), d = src.data, sw = src.w;
+  for (var r = 0; r < rows; r++) {
+    var base = (y0 + r) * sw;
+    for (i = 0; i < W; i++) {
+      var ks = wx[i].k, ws = wx[i].w, R = 0, G = 0, B = 0;
+      for (n = 0; n < ks.length; n++) { var o = (base + ks[n]) * 4, w = ws[n]; R += d[o] * w; G += d[o + 1] * w; B += d[o + 2] * w; }
+      var to = (r * W + i) * 3; tmp[to] = R; tmp[to + 1] = G; tmp[to + 2] = B;
+    }
+  }
+  var out = new Uint8ClampedArray(W * H * 3);
+  for (j = 0; j < H; j++) {
+    var kk = wy[j].k, ww = wy[j].w;
+    for (i = 0; i < W; i++) {
+      var R2 = 0, G2 = 0, B2 = 0;
+      for (n = 0; n < kk.length; n++) { var t2 = ((kk[n] - y0) * W + i) * 3; R2 += tmp[t2] * ww[n]; G2 += tmp[t2 + 1] * ww[n]; B2 += tmp[t2 + 2] * ww[n]; }
+      var oo = (j * W + i) * 3; out[oo] = Math.round(R2); out[oo + 1] = Math.round(G2); out[oo + 2] = Math.round(B2);
+    }
+  }
+  return out;
+}
+
+// 2. Brightness / contrast (US-8). Slider values -100..100. At 0/0 this is exactly the identity.
+function adjust(rgb, brightness, contrast) {
+  var k = Math.pow(2, contrast / 100), b = brightness, out = new Uint8ClampedArray(rgb.length);
+  for (var i = 0; i < rgb.length; i++) out[i] = Math.round((rgb[i] - 128) * k + 128 + b);
+  return out;
+}
+
+// 3. Gamut mapping: the photo's RGB cube is mapped onto the panel's inks by tetrahedral
+//    interpolation between the cube corners (black, white, R, G, B, yellow, cyan, magenta),
+//    computed in OKLab. Pure sRGB red becomes exactly the panel's red ink, greys stay on the
+//    black-white line, and every colour lands inside what the six inks can mix.
+function gamutMap(rgb, D) {
+  var n = rgb.length / 3, lab = new Float32Array(n * 3), C = D.corner;
+  for (var i = 0; i < n; i++) {
+    var r = rgb[3 * i] / 255, g = rgb[3 * i + 1] / 255, b = rgb[3 * i + 2] / 255, P, Q, wK, wP, wQ, wW;
+    if (r >= g) {
+      if (g >= b)      { P = C.R; Q = C.Y; wK = 1 - r; wP = r - g; wQ = g - b; wW = b; }
+      else if (r >= b) { P = C.R; Q = C.M; wK = 1 - r; wP = r - b; wQ = b - g; wW = g; }
+      else             { P = C.B; Q = C.M; wK = 1 - b; wP = b - r; wQ = r - g; wW = g; }
+    } else {
+      if (r >= b)      { P = C.G; Q = C.Y; wK = 1 - g; wP = g - r; wQ = r - b; wW = b; }
+      else if (g >= b) { P = C.G; Q = C.C; wK = 1 - g; wP = g - b; wQ = b - r; wW = r; }
+      else             { P = C.B; Q = C.C; wK = 1 - b; wP = b - g; wQ = g - r; wW = r; }
+    }
+    for (var c = 0; c < 3; c++) lab[3 * i + c] = wK * C.K[c] + wP * P[c] + wQ * Q[c] + wW * C.W[c];
+  }
+  return lab;
+}
+
+// 4. Error diffusion (spec C12): Floyd-Steinberg, serpentine scan, nearest ink by distance in OKLab.
+//    Chroma differences count CHROMA_WEIGHT times as much as lightness differences when picking
+//    the ink. At 1 (plain OKLab distance, chosen by Tirta for its smoother darks and richer colour),
+//    mid-greys are built from red + green + blue (all near L = 0.4), so brightness/contrast steps on
+//    a grey do not reliably add black or white dots (AC-12(b) fails; spec change proposed). At 10,
+//    neutrals use black + white and AC-12(b) passes, at the cost of white specks in dark areas.
+//    Error is diffused in plain OKLab either way.
+var CHROMA_WEIGHT = 1;
+function dither(lab, D) {
+  var W = D.W, H = D.H, pal = D.lab, np = pal.length, idx = new Uint8Array(W * H);
+  for (var y = 0; y < H; y++) {
+    var ltr = (y & 1) === 0, dir = ltr ? 1 : -1;
+    for (var xi = 0; xi < W; xi++) {
+      var x = ltr ? xi : W - 1 - xi, i = y * W + x, o = 3 * i;
+      var L = Math.min(1, Math.max(0, lab[o])), A = Math.min(0.4, Math.max(-0.4, lab[o + 1])),
+          B = Math.min(0.4, Math.max(-0.4, lab[o + 2]));
+      var best = 0, bestD = Infinity;
+      for (var p = 0; p < np; p++) {
+        var dL = L - pal[p][0], dA = A - pal[p][1], dB = B - pal[p][2], dd = dL * dL + CHROMA_WEIGHT * (dA * dA + dB * dB);
+        if (dd < bestD) { bestD = dd; best = p; }
+      }
+      idx[i] = best;
+      var eL = L - pal[best][0], eA = A - pal[best][1], eB = B - pal[best][2];
+      spread(lab, W, H, x + dir, y, eL, eA, eB, 7 / 16);
+      spread(lab, W, H, x - dir, y + 1, eL, eA, eB, 3 / 16);
+      spread(lab, W, H, x, y + 1, eL, eA, eB, 5 / 16);
+      spread(lab, W, H, x + dir, y + 1, eL, eA, eB, 1 / 16);
+    }
+  }
+  return idx;
+}
+function spread(lab, W, H, x, y, eL, eA, eB, f) {
+  if (x < 0 || x >= W || y >= H) return;
+  var o = 3 * (y * W + x);
+  lab[o] += eL * f; lab[o + 1] += eA * f; lab[o + 2] += eB * f;
+}
+
+// 5. Packing (spec C5, A1). Panel pixel (px, py) shows image pixel imageIndex(px, py).
+function imageIndex(px, py, D) {
+  var n = D.W;
+  switch (D.rotation) {
+    case 90:  return (n - 1 - px) * n + py;            // image rotated 90 deg clockwise
+    case 180: return (D.H - 1 - py) * D.W + (D.W - 1 - px);
+    case 270: return px * n + (n - 1 - py);
+    default:  return py * D.W + px;
+  }
+}
+function pack(indices, D) {
+  var buf = new Uint8Array(D.frameBytes), n = 0;
+  for (var py = 0; py < D.H; py++) {
+    for (var px = 0; px < D.W; px++, n++) {
+      var code = D.codes[indices[imageIndex(px, py, D)]];
+      var high = ((n & 1) === 0) === D.highFirst;
+      buf[n >> 1] |= high ? code << 4 : code;
+    }
+  }
+  return buf;
+}
+function unpack(buf, D) {  // back to palette indices in image orientation; 255 = unknown code
+  var out = new Uint8Array(D.W * D.H), n = 0;
+  for (var py = 0; py < D.H; py++) {
+    for (var px = 0; px < D.W; px++, n++) {
+      var high = ((n & 1) === 0) === D.highFirst, byte = buf[n >> 1];
+      var code = high ? byte >> 4 : byte & 15, i = D.codeToIndex[code];
+      out[imageIndex(px, py, D)] = i === undefined ? 255 : i;
+    }
+  }
+  return out;
+}
+function indicesToImageData(indices, D) {
+  var img = new ImageData(D.W, D.H), d = img.data;
+  for (var i = 0; i < indices.length; i++) {
+    var c = D.rgb[indices[i]] || [255, 0, 255];
+    d[4 * i] = c[0]; d[4 * i + 1] = c[1]; d[4 * i + 2] = c[2]; d[4 * i + 3] = 255;
+  }
+  return img;
+}
+
+// ======================================================================= decoding + EXIF
+// A 16 x 8 JPEG tagged "rotate 90". A browser that applies EXIF orientation itself reports 8 x 16.
+var EXIF_PROBE = 'data:image/jpeg;base64,/9j/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAAIABADAREAAhEAAxEA/8QAMQAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoLEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIAAwAAPwD+/gB/gDgP/9k=';
+var exifAppliedPromise = null;
+function browserAppliesExif() {
+  if (!exifAppliedPromise) {
+    exifAppliedPromise = loadImg(EXIF_PROBE).then(function (img) { return img.naturalWidth < img.naturalHeight; },
+                                                   function () { return true; });
+  }
+  return exifAppliedPromise;
+}
+function loadImg(url) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    img.onload = function () { resolve(img); };
+    img.onerror = function () { reject(new Error('decode')); };
+    img.src = url;
+  });
+}
+function readBytes(blob, n) {
+  return new Promise(function (resolve, reject) {
+    var fr = new FileReader();
+    fr.onload = function () { resolve(new DataView(fr.result)); };
+    fr.onerror = reject;
+    fr.readAsArrayBuffer(blob.slice(0, n));
+  });
+}
+function readExifOrientation(blob) {
+  return readBytes(blob, 256 * 1024).then(function (v) {
+    try {
+      if (v.getUint16(0) !== 0xFFD8) return 1;
+      var off = 2;
+      while (off + 4 <= v.byteLength) {
+        var marker = v.getUint16(off), len = v.getUint16(off + 2);
+        if ((marker & 0xFF00) !== 0xFF00 || marker === 0xFFDA) break;
+        if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) {
+          var tiff = off + 10, little = v.getUint16(tiff) === 0x4949;
+          var ifd = tiff + v.getUint32(tiff + 4, little), count = v.getUint16(ifd, little);
+          for (var i = 0; i < count; i++) {
+            var e = ifd + 2 + i * 12;
+            if (v.getUint16(e, little) === 0x0112) return v.getUint16(e + 8, little);
+          }
+          return 1;
+        }
+        off += 2 + len;
+      }
+    } catch (err) { /* malformed EXIF: treat as upright */ }
+    return 1;
+  });
+}
+// Draw the decoded photo upright into a working canvas no larger than WORK_MAX.
+function buildWorking(img, orientation) {
+  var w0 = img.naturalWidth, h0 = img.naturalHeight, swap = orientation >= 5 && orientation <= 8;
+  var s = Math.min(1, WORK_MAX / Math.max(w0, h0));
+  var sw = Math.max(1, Math.round(w0 * s)), sh = Math.max(1, Math.round(h0 * s));
+  var cw = swap ? sh : sw, ch = swap ? sw : sh;
+  var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  var ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  switch (orientation) {
+    case 2: ctx.transform(-1, 0, 0, 1, cw, 0); break;
+    case 3: ctx.transform(-1, 0, 0, -1, cw, ch); break;
+    case 4: ctx.transform(1, 0, 0, -1, 0, ch); break;
+    case 5: ctx.transform(0, 1, 1, 0, 0, 0); break;
+    case 6: ctx.transform(0, 1, -1, 0, cw, 0); break;
+    case 7: ctx.transform(0, -1, -1, 0, cw, ch); break;
+    case 8: ctx.transform(0, -1, 1, 0, 0, ch); break;
+  }
+  ctx.drawImage(img, 0, 0, sw, sh);
+  return { canvas: cv, w: cw, h: ch, data: ctx.getImageData(0, 0, cw, ch).data };
+}
+
+// ======================================================================= app state
+var $ = function (id) { return document.getElementById(id); };
+var state = {
+  src: null,                       // {canvas, w, h, data}
+  crop: { zoom: 1, cx: 0, cy: 0 }, // centre of the crop square in working-image px
+  brightness: 0, contrast: 0, adjustEnabled: true,
+  buffer: null, shown: null, renderCount: 0, lastRenderMs: 0
+};
+var up = { active: false };       // upload in progress
+
+function cropSide() { return Math.min(state.src.w, state.src.h) / state.crop.zoom; }
+function clampCrop() {
+  var c = state.crop;
+  c.zoom = Math.min(MAX_ZOOM, Math.max(1, c.zoom));
+  var half = cropSide() / 2;
+  c.cx = Math.min(state.src.w - half, Math.max(half, c.cx));
+  c.cy = Math.min(state.src.h - half, Math.max(half, c.cy));
+}
+
+function render() {
+  if (!state.src) return;
+  var t0 = performance.now(), D = derive(CONFIG), side = cropSide();
+  var rgb = cropResample(state.src, state.crop.cx - side / 2, state.crop.cy - side / 2, side, D.W, D.H);
+  if (state.adjustEnabled) rgb = adjust(rgb, state.brightness, state.contrast);
+  var idx = dither(gamutMap(rgb, D), D);
+  state.buffer = pack(idx, D);
+  // The preview is painted from the packed buffer itself (spec C8), unpacked again.
+  state.shown = unpack(state.buffer, D);
+  $('preview').getContext('2d').putImageData(indicesToImageData(state.shown, D), 0, 0);
+  state.renderCount++;
+  state.lastRenderMs = performance.now() - t0;
+  document.dispatchEvent(new CustomEvent('keychain:rendered', { detail: { ms: state.lastRenderMs } }));
+}
+
+var renderTimer = null, renderFrame = null;
+function renderSoon(delayMs) {
+  if (renderTimer) clearTimeout(renderTimer);
+  renderTimer = setTimeout(function () { renderTimer = null; render(); }, delayMs);
+}
+function renderNextFrame() {
+  if (renderFrame) return;
+  renderFrame = requestAnimationFrame(function () { renderFrame = null; render(); });
+}
+
+// ======================================================================= crop view + gestures
+function drawCrop() {
+  var cv = $('cropCanvas'), box = $('cropBox');
+  var px = Math.round(box.clientWidth * (window.devicePixelRatio || 1));
+  if (!px) return;
+  if (cv.width !== px) { cv.width = px; cv.height = px; }
+  var ctx = cv.getContext('2d'), side = cropSide();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.clearRect(0, 0, px, px);
+  ctx.drawImage(state.src.canvas, state.crop.cx - side / 2, state.crop.cy - side / 2, side, side, 0, 0, px, px);
+}
+
+function setupGestures() {
+  var box = $('cropBox'), ptrs = {}, count = 0, last = null;
+  function info() {
+    var ids = Object.keys(ptrs), a = ptrs[ids[0]], b = ptrs[ids[1]] || a;
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
+  }
+  function local(e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width }; }
+  // Move/zoom so the image point that was under `from` ends up under `to`.
+  function apply(from, to, zoomFactor, viewW) {
+    var side = cropSide(), sx = state.crop.cx - side / 2, sy = state.crop.cy - side / 2;
+    var ix = sx + from.x / viewW * side, iy = sy + from.y / viewW * side;
+    state.crop.zoom *= zoomFactor; clampCrop();
+    var side2 = cropSide();
+    state.crop.cx = ix - to.x / viewW * side2 + side2 / 2;
+    state.crop.cy = iy - to.y / viewW * side2 + side2 / 2;
+    clampCrop(); drawCrop();
+    renderSoon(250);
+  }
+  box.addEventListener('pointerdown', function (e) {
+    if (!state.src || up.active) return;
+    try { box.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+    var p = local(e); ptrs[e.pointerId] = p; count = Object.keys(ptrs).length; last = info();
+    e.preventDefault();
+  });
+  box.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId]) return;
+    var p = local(e); ptrs[e.pointerId] = p;
+    var now = info();
+    if (last && Object.keys(ptrs).length === count) {
+      var factor = count > 1 && last.d > 0 ? now.d / last.d : 1;
+      apply(last, now, factor, p.w);
+    }
+    last = now; e.preventDefault();
+  });
+  function end(e) {
+    if (!ptrs[e.pointerId]) return;
+    delete ptrs[e.pointerId]; count = Object.keys(ptrs).length;
+    last = count ? info() : null;
+    if (!count) renderSoon(0);
+  }
+  box.addEventListener('pointerup', end);
+  box.addEventListener('pointercancel', end);
+  box.addEventListener('wheel', function (e) {
+    if (!state.src || up.active) return;
+    e.preventDefault();
+    var p = local(e);
+    apply(p, p, Math.exp(-e.deltaY * 0.0015), p.w);
+  }, { passive: false });
+  window.addEventListener('resize', function () { if (state.src) drawCrop(); });
+}
+
+// ======================================================================= photo picking
+function loadImageFromBlob(blob) {
+  var url = URL.createObjectURL(blob);
+  return loadImg(url).then(function (img) {
+    return browserAppliesExif().then(function (applied) {
+      return applied ? 1 : readExifOrientation(blob);
+    }).then(function (orientation) {
+      state.src = buildWorking(img, orientation);
+      state.crop = { zoom: 1, cx: state.src.w / 2, cy: state.src.h / 2 };
+      URL.revokeObjectURL(url);
+      $('edit').hidden = false;
+      $('pickBtn').hidden = true;
+      setStatus('idle');
+      drawCrop();
+      render();
+    });
+  }, function (err) { URL.revokeObjectURL(url); throw err; });
+}
+
+function onFilePicked() {
+  var file = $('file').files && $('file').files[0];
+  if (!file) return;
+  $('pickError').hidden = true;
+  $('pickMsg').hidden = false; $('pickMsg').textContent = t('opening');
+  loadImageFromBlob(file).catch(function () {
+    $('pickError').hidden = false; $('pickError').textContent = t('decodeError');
+  }).then(function () { $('pickMsg').hidden = true; $('file').value = ''; });
+}
+
+// ======================================================================= sliders
+function setAdjust(brightness, contrast) {
+  state.brightness = brightness; state.contrast = contrast;
+  $('brightness').value = brightness; $('contrast').value = contrast;
+  $('brightnessOut').textContent = brightness; $('contrastOut').textContent = contrast;
+}
+function onSlider() {
+  setAdjust(+$('brightness').value, +$('contrast').value);
+  renderNextFrame();
+}
+
+// ======================================================================= upload (spec C7, A6, A7, A10)
+function setStatus(st, text, detail) {
+  $('status').setAttribute('data-state', st);
+  $('statusText').textContent = text || '';
+  $('statusDetail').textContent = detail || '';
+  $('statusBar').hidden = !(st === 'sending' || st === 'slow');
+  $('confirmRow').hidden = st !== 'confirm';
+}
+function lockUi(locked) {
+  ['send', 'brightness', 'contrast', 'resetAdjust', 'downloadBin', 'downloadPng'].forEach(function (id) { $(id).disabled = locked; });
+  $('changeBtn').classList.toggle('disabled', locked);
+  $('file').disabled = locked;
+}
+function formatDuration(s) {
+  if (s < 60) return s === 1 ? t('second') : t('seconds', { n: s });
+  var m = Math.round(s / 60);
+  return m === 1 ? t('minute') : t('minutes', { n: m });
+}
+
+function send() {
+  if (!state.buffer || up.active) return;
+  sendBody(state.buffer.slice(), false);
+}
+function sendBody(body, force) {
+  var T = CONFIG.timing, path = CONFIG.upload.path;
+  var url = force ? path + (path.indexOf('?') < 0 ? '?' : '&') + CONFIG.upload.forceQuery : path;
+  var xhr = new XMLHttpRequest();
+  up = { active: true, xhr: xhr, body: body, start: Date.now(), sent: false, watchdog: false, done: false };
+  var me = up;
+  xhr.open('POST', url, true);
+  xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+  // The whole body has left the phone: from now on a lost connection means the keychain
+  // dropped it (restart), not that it was never reachable (spec AC-8 a vs d).
+  xhr.upload.onload = function () { me.sent = true; };
+  xhr.onload = function () { finish(me, 'http', xhr.status, xhr.responseText); };
+  xhr.onerror = function () { finish(me, 'neterr'); };
+  xhr.onabort = function () { finish(me, me.watchdog ? 'watchdog' : 'neterr'); };
+  lockUi(true);
+  setStatus('sending', t('sending'), t('elapsed', { n: 0 }));
+  me.timer = setInterval(function () { tick(me); }, 250);
+  try { xhr.send(body); } catch (e) { finish(me, 'neterr'); }
+  // Messages run on a wall clock started at Send (A8), not on the request's lifetime.
+  function tick(u) {
+    if (u.done) return;
+    var s = (Date.now() - u.start) / 1000;
+    if (s >= T.watchdogS + T.watchdogMarginS) { u.watchdog = true; u.xhr.abort(); return; }
+    var slow = s >= T.takingLongerAfterS;
+    if ($('status').getAttribute('data-state') !== (slow ? 'slow' : 'sending')) setStatus(slow ? 'slow' : 'sending', t(slow ? 'slow' : 'sending'));
+    $('statusDetail').textContent = t('elapsed', { n: Math.floor(s) });
+    $('statusBar').firstElementChild.style.width = Math.min(100, s / T.refreshS * 100) + '%';
+  }
+}
+function finish(u, kind, status, text) {
+  if (u.done) return;
+  u.done = true; clearInterval(u.timer); u.active = false;
+  lockUi(false);
+  if (kind === 'watchdog') return setStatus('error', t('restarted'));
+  if (kind === 'neterr') return setStatus('error', u.sent ? t('restarted') : t('unreachable'));
+  if (status === 200) return setStatus('success', t('success'));
+  if (status === 409) {
+    var m = /too_soon\s+(\d+)/.exec(text || ''), rest = formatDuration(CONFIG.timing.minIntervalS);
+    up.pendingBody = u.body;
+    return setStatus('confirm', m ? t('tooSoon', { ago: formatDuration(+m[1]), rest: rest }) : t('tooSoonUnknown', { rest: rest }));
+  }
+  if (status === 400) return setStatus('error', t('badSize'));
+  if (status === 503) return setStatus('error', t('busy'));
+  if (status === 0) return setStatus('error', u.sent ? t('restarted') : t('unreachable'));
+  setStatus('error', t('httpOther', { code: status }));
+}
+function confirmYes() { if (up.pendingBody && !up.active) sendBody(up.pendingBody, true); }
+function confirmNo() { up.pendingBody = null; setStatus('cancelled', t('cancelled')); }
+
+// ======================================================================= downloads (US-7)
+function binBlob() { return new Blob([state.buffer], { type: 'application/octet-stream' }); }
+function pngBlob() { return new Promise(function (resolve) { $('preview').toBlob(resolve, 'image/png'); }); }
+function saveBlob(blob, name) {
+  var a = document.createElement('a'), url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+}
+
+// ======================================================================= start-up
+function init() {
+  document.title = t('pageTitle');
+  var els = document.querySelectorAll('[data-s]');
+  for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-s'));
+  $('file').addEventListener('change', onFilePicked);
+  $('brightness').addEventListener('input', onSlider);
+  $('contrast').addEventListener('input', onSlider);
+  $('brightness').addEventListener('change', onSlider);
+  $('contrast').addEventListener('change', onSlider);
+  $('resetAdjust').addEventListener('click', function () { setAdjust(0, 0); render(); });
+  $('send').addEventListener('click', send);
+  $('confirmYes').addEventListener('click', confirmYes);
+  $('confirmNo').addEventListener('click', confirmNo);
+  $('downloadBin').addEventListener('click', function () { if (state.buffer) saveBlob(binBlob(), t('binFileName')); });
+  $('downloadPng').addEventListener('click', function () { if (state.buffer) pngBlob().then(function (b) { saveBlob(b, t('pngFileName')); }); });
+  window.addEventListener('beforeunload', function (e) {
+    if (up.active) { e.preventDefault(); e.returnValue = t('leaveWarning'); return e.returnValue; }
+  });
+  setupGestures();
+  browserAppliesExif();
+}
+
+// Hooks for the automated tests in web-test/ (read-only use by the page itself: none).
+window.KeychainApp = {
+  config: CONFIG, strings: STRINGS, state: state, upload: function () { return up; },
+  derive: derive, pack: pack, unpack: unpack, indicesToImageData: indicesToImageData,
+  gamutMap: gamutMap, dither: dither, adjust: adjust, cropResample: cropResample,
+  loadImageFromBlob: loadImageFromBlob, render: render, binBlob: binBlob, pngBlob: pngBlob,
+  setAdjust: function (b, c) { setAdjust(b, c); render(); },
+  setAdjustEnabled: function (on) { state.adjustEnabled = on; render(); },
+  setCrop: function (c) { for (var k in c) state.crop[k] = c[k]; clampCrop(); drawCrop(); render(); },
+  cropSide: function () { return cropSide(); },
+  browserAppliesExif: browserAppliesExif, readExifOrientation: readExifOrientation
+};
+
+init();
+})();
+</script>
+</body>
+</html>

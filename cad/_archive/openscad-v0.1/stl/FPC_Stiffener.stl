@@ -1,0 +1,86 @@
+solid OpenSCAD_Model
+  facet normal -0 0 1
+    outer loop
+      vertex -6.19 -18.7845 -2.85
+      vertex 6.31 -24.7845 -2.85
+      vertex 6.31 -18.7845 -2.85
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 6.31 -24.7845 -2.85
+      vertex -6.19 -18.7845 -2.85
+      vertex -6.19 -24.7845 -2.85
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -6.19 -24.7845 -3.05
+      vertex 6.31 -18.7845 -3.05
+      vertex 6.31 -24.7845 -3.05
+    endloop
+  endfacet
+  facet normal -0 0 -1
+    outer loop
+      vertex 6.31 -18.7845 -3.05
+      vertex -6.19 -24.7845 -3.05
+      vertex -6.19 -18.7845 -3.05
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex -6.19 -24.7845 -3.05
+      vertex 6.31 -24.7845 -2.85
+      vertex -6.19 -24.7845 -2.85
+    endloop
+  endfacet
+  facet normal 0 -1 -0
+    outer loop
+      vertex 6.31 -24.7845 -2.85
+      vertex -6.19 -24.7845 -3.05
+      vertex 6.31 -24.7845 -3.05
+    endloop
+  endfacet
+  facet normal 1 -0 0
+    outer loop
+      vertex 6.31 -24.7845 -2.85
+      vertex 6.31 -18.7845 -3.05
+      vertex 6.31 -18.7845 -2.85
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 6.31 -18.7845 -3.05
+      vertex 6.31 -24.7845 -2.85
+      vertex 6.31 -24.7845 -3.05
+    endloop
+  endfacet
+  facet normal 0 1 -0
+    outer loop
+      vertex 6.31 -18.7845 -3.05
+      vertex -6.19 -18.7845 -2.85
+      vertex 6.31 -18.7845 -2.85
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex -6.19 -18.7845 -2.85
+      vertex 6.31 -18.7845 -3.05
+      vertex -6.19 -18.7845 -3.05
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -6.19 -24.7845 -3.05
+      vertex -6.19 -18.7845 -2.85
+      vertex -6.19 -18.7845 -3.05
+    endloop
+  endfacet
+  facet normal -1 -0 0
+    outer loop
+      vertex -6.19 -18.7845 -2.85
+      vertex -6.19 -24.7845 -3.05
+      vertex -6.19 -24.7845 -2.85
+    endloop
+  endfacet
+endsolid OpenSCAD_Model
