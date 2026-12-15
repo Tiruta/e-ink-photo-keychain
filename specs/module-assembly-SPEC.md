@@ -9,7 +9,7 @@ Spec version: 0.7 (2026-12-15) · Level: **Full** · Deliverable: **code** · St
 > overrides rule 1 in `AGENTS.md` ("a build never patches its own output").
 
 ### Changelog
-- **0.7 (2026-12-15):** Merged with a second v0.6 written in another session on 2026-12-14 (Tirta's local copy). This spec stays the base, at Tirta's choice; three items come from the other copy: room for the crossing wires in AC-3, a gap between the XIAO and the display board's parts (C8, C25), and a 1.50 mm screw head height (G19). The other copy's conflicting answers (window, snap-fit, pin holes, PETG, 1.5 mm features, loop now) are not taken.
+- **0.7 (2026-12-15):** Merged with a second v0.6 written in another session on 2026-12-14 (Tirta's local copy). This spec stays the base, at Tirta's choice; three items come from the other copy: room for the crossing wires in AC-3, a gap between the XIAO and the display board's parts (C8, C25), and a 1.50 mm screw head height (G19). The other copy's conflicting answers (window, snap-fit, pin holes, PETG, 1.5 mm features, loop now) are not taken; Tirta confirmed this spec's answers on all of them on 2026-12-15.
 - **0.6 (2026-12-13):** Tirta's answers to every open question (Q6, Q11 to Q15, Q17 to Q25) and to A1, A3, A4. Status set to Ready for the design build.
   - Front: the whole protector shows, its top flush with the frame face, held on a printed lip, with a plastic rim of about 2 mm beside it (C18 to C20, G18, AC-9, AC-10). No plastic over the glass.
   - Case: two printed parts, 3 mm structural walls (thinner allowed for non-structural features, C9, C21), never opened, no heat-set inserts, screws tap straight into the print (C22). Screws may show front or back. FDM with a 0.4 mm nozzle, ABS (C23).
