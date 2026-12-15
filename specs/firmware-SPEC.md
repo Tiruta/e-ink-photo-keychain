@@ -1,11 +1,12 @@
 # Spec: Keychain Firmware (XIAO ESP32-C6, ESP-IDF and Arduino builds)
 
-Spec version: 0.5 (2026-12-05) · Level: **Full** · Deliverable: **code** · Status: **Ready for a v1 build**
+Spec version: 0.6 (2026-12-14) · Level: **Full** · Deliverable: **code** · Status: **Ready for a v1 build**
 
 > Process note (Spec-Driven Prototyping): this spec is the only artifact we keep. Fix problems by editing this
 > spec, then rebuild from scratch in a fresh session. Do not patch the output.
 
 ### Changelog
+- **0.6 (2026-12-14):** XIAO bench, ESP-IDF system mode: an Android phone sees the network but reports "connection failure", and the log shows no join. C13 now pins the SoftAP radio settings instead of leaving them at zero; C10 adds probe-request and join/leave logging so the next failure can be diagnosed. Rebuild ESP-IDF now; Arduino stays on its v0.5 build until rebuilt (Tirta, 2026-12-14).
 - **0.5 (2026-12-05):** Folder restructure (ICM overlay, no code moved). Paths only, no behaviour change: `waveshare-demo/` is now `_archive/waveshare-demo/` (C7), and `docs/prototype-plan.md` is now `_shared/prototype-plan.md` (G5, Appendix A). Older Changelog entries keep the paths of their time. Routing for builder sessions: `AGENTS.md` and `firmware/CONTEXT.md`.
 - **0.4 (2026-12-01):** Panel bring-up on a Raspberry Pi 4 (the XIAO had not arrived), running Waveshare's Raspberry Pi C demo at commit c47e06c, plus a small loader built on the demo's driver to show `.bin` frames.
   - G14 **resolved**: the demo polarity (LOW = busy) is correct for this module. A run of 4 full refreshes took 125 s; with the datasheet polarity every wait would return at once.
@@ -66,13 +67,14 @@ The panel (Waveshare 1.54" e-Paper Module (E), Spectra 6) and the board (Seeed X
   - each request: method, path, status
   - each refresh: start, each BUSY wait with its duration in ms and the BUSY level seen, sleep and power-off issued
   - each watchdog restart, with its reason
+  - system mode: every probe request the AP receives (sender MAC, RSSI), and every station join and leave with its reason code
 
 **Behaviour: display-test mode** (US-1, US-2)
 - C11. The mode is chosen at build time: a Kconfig option for ESP-IDF, a `#define` at the top of the sketch for Arduino. Values are `DISPLAY_TEST` and `SYSTEM`. No WiFi starts in `DISPLAY_TEST`.
 
 **Behaviour: system mode** (US-3 to US-8)
 - C12. Upload contract: exactly the one in page spec A6/A7, as implemented by `web-test/mock_server.py` and expected by `web/index.html`. Status codes, plain-text bodies (`bad_size`, `too_soon <s>`, `busy`), the `force=1` query and timings must match the mock, so the page cannot tell the keychain from the mock. The mock's `/__mock` control endpoints are not part of the contract. If the page spec, the page and the mock disagree, the builder stops and reports (§7).
-- C13. Open network, no password (Q3). The network name is a configurable prefix plus the last 4 hex digits of the chip's MAC address (A2).
+- C13. Open network, no password (Q3). The network name is a configurable prefix plus the last 4 hex digits of the chip's MAC address (A2). Radio settings are explicit, in the one config block (C5): channel 1, beacon interval 100 TU, protocol 802.11b/g/n only (no 802.11ax/HE), 20 MHz bandwidth, PMF off.
 - C14. The page is served from flash as a gzipped copy of `web/index.html`, embedded at build time by a script in the implementation's own folder. Rebuilding picks up the current `web/index.html`; nothing is copied by hand.
 - C15. The G3 minimum interval is enforced only within one power session (Q4). It is measured from the end of the last completed upload. After a cold boot the firmware has no record of the last refresh, so the first upload never gets `409`.
 - C16. Captive-portal behaviour is a build-time switch with two plans (plan risk 1, page spec A5):

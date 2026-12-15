@@ -18,6 +18,7 @@ Do NOT load: `../specs/upload-page-SPEC.md` beyond the clauses the firmware spec
 2. Follow the spec's §7. Each framework lives in its own C21 folder:
    - `arduino/` is **built** (from spec v0.5, 2026-12-06; entry point `python firmware/arduino/build.py`).
    - `esp-idf/` is **built** (from spec v0.5, 2026-12-06; entry point `python firmware/esp-idf/build.py`; report in `esp-idf/BUILD-REPORT.md`).
+   - Spec v0.6 (2026-12-14) pins the SoftAP radio settings (C13) and adds probe and join logging (C10) after an Android phone failed to join: rebuild `esp-idf/` from it. `arduino/` stays on its v0.5 build until rebuilt.
 
    The spec's §7 put ESP-IDF first, but the first Arduino build (spec v0.3) wrote `CONTRACT.md` and `contract_test.py`. Every rebuild of either framework uses those two unchanged; if either needs a change, stop and report.
 3. Run the automated ACs for the framework you built: `python firmware/arduino/build.py matrix` or `python firmware/esp-idf/build.py matrix` (AC-1, AC-3), then `python firmware/contract_test.py http://127.0.0.1:8800 --min-hold 2` against `python web-test/mock_server.py --delay 3` (AC-2).
