@@ -1,6 +1,6 @@
 # Spec: Module Assembly and Enclosure (display module + XIAO ESP32C6, back to back, in a 3D-printed case)
 
-Spec version: 0.6 (2026-12-13) · Level: **Full** · Deliverable: **code** · Status: **Ready for the design build — no blocking question; glass size G17 assumed (A5), to be measured before anything is printed**
+Spec version: 0.7 (2026-12-15) · Level: **Full** · Deliverable: **code** · Status: **Ready for the design build — no blocking question; glass size G17 assumed (A5), to be measured before anything is printed**
 
 > Process note (Spec-Driven Prototyping, **with an exception approved by Tirta on 2026-12-12**): normally a build is
 > never patched. This one is a design build: after the first full build, the same session may adjust the model at
@@ -9,6 +9,7 @@ Spec version: 0.6 (2026-12-13) · Level: **Full** · Deliverable: **code** · St
 > overrides rule 1 in `AGENTS.md` ("a build never patches its own output").
 
 ### Changelog
+- **0.7 (2026-12-15):** Merged with a second v0.6 written in another session on 2026-12-14 (Tirta's local copy). This spec stays the base, at Tirta's choice; three items come from the other copy: room for the crossing wires in AC-3, a gap between the XIAO and the display board's parts (C8, C25), and a 1.50 mm screw head height (G19). The other copy's conflicting answers (window, snap-fit, pin holes, PETG, 1.5 mm features, loop now) are not taken.
 - **0.6 (2026-12-13):** Tirta's answers to every open question (Q6, Q11 to Q15, Q17 to Q25) and to A1, A3, A4. Status set to Ready for the design build.
   - Front: the whole protector shows, its top flush with the frame face, held on a printed lip, with a plastic rim of about 2 mm beside it (C18 to C20, G18, AC-9, AC-10). No plastic over the glass.
   - Case: two printed parts, 3 mm structural walls (thinner allowed for non-structural features, C9, C21), never opened, no heat-set inserts, screws tap straight into the print (C22). Screws may show front or back. FDM with a 0.4 mm nozzle, ABS (C23).
@@ -50,7 +51,7 @@ The display module and the XIAO ESP32C6 are two loose boards joined by wires, an
 - C7. Wires are soldered flat to the XIAO pads: no headers, no plug. Some wires have to cross the XIAO to reach the far pad row; the layout leaves their full thickness (G13) above or below it. (Q4)
 
 **Enclosure**
-- C8. [suggested] XIAO mounting: a raised pocket in the shape of the XIAO on the back cover. The board goes in, held by hot glue or by tape on top, and is pressed between the display module and the cover. The tape on its flat side also insulates it from the display board (A1). (Q9, Q10)
+- C8. [suggested] XIAO mounting: a raised pocket in the shape of the XIAO on the back cover. The board goes in, held by hot glue or by tape on top, between the display module and the cover (C25). The tape on its flat side also insulates it from the display board (A1). (Q9, Q10)
 - C9. [mandated: Tirta, Q13] Structural walls (the outer shell, and the walls and bosses that carry screws or the USB load) are 3 mm or more. Start at 3 mm. (Q5, Q13, Q21)
 - C10. [suggested] The pocket walls and the enclosure wall, not the glue, take the push and pull of the USB plug. (Q10)
 
@@ -62,6 +63,7 @@ The display module and the XIAO ESP32C6 are two loose boards joined by wires, an
 - C22. [mandated: Tirta, Q15, Q19] Two printed parts: the front frame and the back cover with the XIAO pocket. The case is closed once and never opened. No heat-set inserts: screws go into the standoffs or tap straight into the plastic. Screw heads may show on the front or the back.
 - C23. [mandated: Tirta, Q15] Printed by FDM with a 0.4 mm nozzle, in ABS (PETG as the fallback). ABS shrinks by roughly 0.5 to 0.8 % as it cools, which matters only at the glass seat (D-10).
 - C24. [suggested] USB-C: the case wall has a rectangular recess round the port, at least 13.00 × 7.50 mm, deep enough that its floor is level with the receptacle's face or behind it. Then the body of any cable that meets the USB-C plug limit (12.35 × 6.50 mm overmold) never touches the case. The thin floor and edges fall under C21. (Q23)
+- C25. [suggested] The pocket holds the XIAO with a gap of 0.20 mm or more to the display board's parts (G5, G6); it does not press the board onto them.
 
 **Iteration in the build session** (exception to the no-patching rule)
 - C12. Iteration starts only after the first full build exists and its automated ACs have been run and reported. Until then the normal rules apply.
@@ -97,7 +99,7 @@ Display module values are repeated from `module-cad-SPEC.md` v0.7, with its G-id
 | G16 | Extra length past the +Y board edge for plug and bend | about 10 | mm | Tirta (Q3) | stated |
 | G17 | Front glass, Apple Watch Ultra 49 mm protector | about 35.3 (X) × 42.7 (Y) × 0.33, rounded corners (radius unknown) | mm | size: one retail listing (Spigen, 1.39 × 1.68 in); thickness: Supershieldz listing; both 2026-12-12 | assumed (A5) |
 | G18 | Rim beside the glass, on the long sides | about 2 (40.0 case − 35.3 glass − 2 × 0.20 gap, halved = 2.15) | mm | Tirta (Q25), drawing of 2026-12-13 | stated |
-| G19 | Standoff screws, both ends | M2.5 button head (ISO 7380): head Ø4.70 × 1.38 tall, maximum sizes | mm | Tirta (Q6); head sizes from ISO 7380 | stated |
+| G19 | Standoff screws, both ends | M2.5 button head (ISO 7380): head Ø4.70 × 1.50 tall | mm | Tirta (Q6); ISO 7380 gives 4.70 × 1.38 at most, vendor listings (Accu, Zoro, 2026-12-14) give 1.50 tall: the larger is used | stated |
 | G20 | USB-C plug overmold limit | 12.35 (W) × 6.50 (H) | mm | USB Type-C Cable and Connector Specification (USB-IF) | stated |
 
 ## 3. Deliverables
@@ -119,7 +121,7 @@ Thresholds were proposed by the assistant on 2026-12-13 and accepted by Tirta (Q
 
 - **AC-1** (D-1, D-2, D-5, D-6) No two parts of the assembly overlap. Printed parts keep 0.20 mm or more from the boards and from each other, except where they are meant to touch (the screws, the pocket floor, the glass lip).
 - **AC-2** (D-2, D-4, C10) Judged on the printed final build, not on this one. Plug a USB-C cable in and pull it out 10 times by hand: the XIAO does not move in its pocket, and the plug reaches full depth every time.
-- **AC-3** (D-3, C4) The model holds a clear space at the +Y end for nine wires of G13 bent 180° within G15, with the plug seated (G14).
+- **AC-3** (D-3, C4) The model holds a clear space at the +Y end for nine wires of G13 bent 180° within G15, with the plug seated (G14), and G13 of room over the XIAO for the crossing wires (C7).
 - **AC-4** (D-6, C9, C21) No structural wall is thinner than 3.00 mm and no other feature thinner than 0.80 mm, measured on the model.
 - **AC-5** (D-6, C6, C24) A box of G20's size, on the USB axis, from the receptacle face outward, touches no printed part.
 - **AC-6** (D-6, D-7, D-9) Bench gate, Tirta: accepts or rejects the look of the model at the end of the iterations.
@@ -229,7 +231,7 @@ Build only while the Status says Ready.
 - **Outline** (0.5 mm clearance per side, 1 mm at the FPC fold, 10 mm at the cable end; the clearances are assumed): 40.0 × 65.0 with 3 mm walls, 44.0 × 69.0 with 5 mm walls.
 - **Nine wires side by side** are 18.0 mm wide at 2 mm each, wider than the 16.50 connector, so they fan out or stack. They still pass between the standoffs (22.23).
 - **Forcing the XIAO into the 6 mm gap** leaves 0.54 mm (6.00 − 1.00 − 4.46): rejected in Q1.
-- **Screw heads under the glass** (2026-12-13). With the glass centred on the picture (Y ±21.35), the two standoffs at Y +18.74 are under it: their button heads (G19, Ø4.70 at X ±14.00, so X 11.65 to 16.35) sit inside the glass (X up to 17.65). The heads are 1.38 tall against 1.15 for the panel glass, so they set the glass height (C20), and they will be visible through clear glass. A protector with a black printed border would hide them and the panel's own border; the plain clear one does not.
+- **Screw heads under the glass** (2026-12-13). With the glass centred on the picture (Y ±21.35), the two standoffs at Y +18.74 are under it: their button heads (G19, Ø4.70 at X ±14.00, so X 11.65 to 16.35) sit inside the glass (X up to 17.65). The heads are 1.50 tall against 1.15 for the panel glass, so they set the glass height (C20), and they will be visible through clear glass. A protector with a black printed border would hide them and the panel's own border; the plain clear one does not.
 - **Front glass candidates** (2026-12-12). The panel glass is 31.80 × 37.32, the picture 27.00 × 27.00, the case front about 40 × 65. Sizes come from shop listings, not from measurement.
 
   | Protector for | Listed size | Covers the picture | Covers the panel glass |
