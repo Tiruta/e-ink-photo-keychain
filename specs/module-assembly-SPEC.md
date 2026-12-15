@@ -1,6 +1,6 @@
 # Spec: Module Assembly and Enclosure (display module + XIAO ESP32C6, back to back, in a 3D-printed case)
 
-Spec version: 0.5 (draft, 2026-12-12) · Level: **Full** · Deliverable: **code** · Status: **Draft — 15 open questions (6 blocking)**
+Spec version: 0.6 (2026-12-14) · Level: **Full** · Deliverable: **code** · Status: **Ready for a v1 build**
 
 > Process note (Spec-Driven Prototyping, **with an exception approved by Tirta on 2026-12-12**): normally a build is
 > never patched. This one is a design build: after the first full build, the same session may adjust the model at
@@ -9,6 +9,10 @@ Spec version: 0.5 (draft, 2026-12-12) · Level: **Full** · Deliverable: **code*
 > overrides rule 1 in `AGENTS.md` ("a build never patches its own output").
 
 ### Changelog
+- **0.6 (2026-12-14):** Tirta answered every open question in chat; Status set to Ready.
+  - Walls 3 mm (Q13), outer walls only (Q21). Bend gap measured outside (Q17). Two parts, cover screwed into the standoffs, frame snapped on (Q19, C18). Window at the picture (Q20). Flat face and a loop above the picture, no engraving (Q18). M2.5 button heads (Q6, G18, G19).
+  - New: C18 to C25, G18 to G20. AC-3 now checks the room for the crossing wires (C7).
+  - Stage 4 AC-10: Tirta says the display model has been checked (`bench/2026-12-14-module-cad-ac10.md`).
 - **0.5 (2026-12-12):** Stage folder `assembly/` set up with its contract; C11 names the output files. Physical items are listed in `_shared/parts.md`. Suggestions already made to Tirta are written into Q13, Q18, Q19 and Q25; none is decided.
 - **0.4 (2026-12-12):** Front glass added at Tirta's request: an off-the-shelf tempered glass smartwatch protector (C17, G17, D-9, AC-9, A5, Q25). Q20 is narrowed to what the frame covers. Size comparison in Appendix A.
 - **0.3 (2026-12-12):** Workflow exception added at Tirta's request: the builder may adjust the model in the same session, mainly for looks, and the result feeds a new spec for the final, printed build.
@@ -27,7 +31,7 @@ Spec version: 0.5 (draft, 2026-12-12) · Level: **Full** · Deliverable: **code*
 
 The display module and the XIAO ESP32C6 are two loose boards joined by wires, and the XIAO has no mounting holes, so nothing fixes one to the other or protects them. We are producing **a FreeCAD model of the full assembly: both boards back to back, the cable space, and a 3D-printable enclosure that holds them**.
 
-**Decision:** This model lets Tirta settle the layout and the look on screen, before the final spec is written and printed. What would send the design back to the start is not set yet (Q24).
+**Decision:** This model lets Tirta settle the layout and the look on screen, before the final spec is written and printed. It is case v1 (phase 5); it goes back to the start if the size looks unacceptable on screen (Q24).
 
 ## 2. Constraints
 
@@ -43,11 +47,20 @@ The display module and the XIAO ESP32C6 are two loose boards joined by wires, an
 - C7. Wires are soldered flat to the XIAO pads: no headers, no plug. Some wires have to cross the XIAO to reach the far pad row; the layout leaves their full thickness (G13) above or below it. (Q4)
 
 **Enclosure**
-- C8. [suggested] XIAO mounting: a raised pocket in the shape of the XIAO on the printed clamp. The board goes in, held by hot glue or by tape on top, and is pressed between the display module and the clamp. (Q9, Q10)
-- C9. Made for 3D printing: no wall thinner than 3 mm, ideally 5 mm. (Q5, Q21)
+- C8. [suggested] XIAO mounting: a raised pocket in the shape of the XIAO on the back cover. The board goes in, held by hot glue or by tape on top, between the display module and the cover (C25). (Q9, Q10)
+- C9. Made for 3D printing: no outer wall thinner than 3 mm. Pocket rims, ribs, lips and local pocket skins may go down to 1.5 mm. (Q5, Q13, Q21)
 - C10. [suggested] The pocket walls and the enclosure wall, not the glue, take the push and pull of the USB plug. (Q10)
 
 - C17. [suggested] The front glass is a ready-made tempered glass screen protector, larger than the display and smaller than the case front. First choice: the clear, flat type for the Apple Watch Ultra 49 mm (G17). Not cut acrylic: it scratches easily.
+
+- C18. [mandated: Tirta] Two printed parts. The back cover, with the XIAO pocket, screws into the four standoff tips from the back. The front frame snaps onto the cover. (Q19)
+- C19. [mandated: Tirta] The frame covers the display up to the picture: the window is 27 × 27 mm. (Q20)
+- C20. [mandated: Tirta] Above the picture: a flat face with a keychain loop at a top corner. Nothing engraved, for now. (Q18)
+- C21. [mandated: Tirta] Don't make the case thicker to cover the front screw heads; expose them if the skin over them gets too thin. They need not hide under the glass. (Q6, Q25)
+- C22. [mandated: Tirta] BOOT and RESET are reachable through pin holes in the back cover. The user LED stays hidden. (Q12)
+- C23. [suggested] USB at −X (left, seen from the front); the crossing wires go over the shield. (Q22)
+- C24. [suggested] The glass sits on a printed lip in the frame, flush with its front face. A picture depth of about 3 mm behind the glass is accepted. (Q25)
+- C25. [suggested] The pocket holds the XIAO with a small gap to the display board's parts; it does not press the board onto them.
 
 **Iteration in the build session** (exception to the no-patching rule)
 - C12. Iteration starts only after the first full build exists and its automated ACs have been run and reported. Until then the normal rules apply.
@@ -79,9 +92,12 @@ Display module values are repeated from `module-cad-SPEC.md` v0.7, with its G-id
 | G12 | Wires needed | 9: five on the D0 to D6 edge (D1 to D5), four on the 5V to D7 edge (GND, 3V3, D10, D8) | – | `_shared/prototype-plan.md`, bench wiring | stated |
 | G13 | Wire diameter over the sheath | about 2 | mm | Tirta (Q3) | stated |
 | G14 | Seated plug past the 9-pin connector's outer face | about 1, within the connector's own width and height | mm | Tirta (Q3) | stated |
-| G15 | Gap the 180° bend needs | 8 minimum, 10 accepted; read as outside to outside of the wire (A3) | mm | Tirta (Q3) | stated |
+| G15 | Gap the 180° bend needs | 8 minimum, 10 accepted; outside to outside of the wire | mm | Tirta (Q3, Q17) | stated |
 | G16 | Extra length past the +Y board edge for plug and bend | about 10 | mm | Tirta (Q3) | stated |
 | G17 | Front glass, Apple Watch Ultra 49 mm protector | about 35.3 (X) × 42.7 (Y) × 0.33, rounded corners (radius unknown) | mm | size: one retail listing (Spigen, 1.39 × 1.68 in); thickness: Supershieldz listing; both 2026-12-12 | assumed (A5) |
+| G18 | Screws, and the standoff thread | M2.5 button head | – | Tirta (Q6) | stated |
+| G19 | M2.5 button head, diameter × height | 4.7 × 1.5 | mm | vendor listings (Accu 4.7, Zoro 4.5; both 1.5 tall), 2026-12-14 | assumed |
+| G20 | USB-C plug plastic body, width × height | 12 × 7 | mm | placeholder accepted by Tirta (Q23) | assumed |
 
 ## 3. Deliverables
 
@@ -97,17 +113,15 @@ Display module values are repeated from `module-cad-SPEC.md` v0.7, with its G-id
 
 ## 4. Acceptance Criteria
 
-Thresholds marked Q14 are still open.
-
-- **AC-1** (D-1, D-2, D-5, D-6) No two parts of the assembly overlap; minimum clearance: Q14.
-- **AC-2** (D-2, D-4, C10) Judged on the printed final build, not on this one. The XIAO stays put when a USB-C cable is plugged in and pulled out; load, number of cycles and allowed movement: Q14.
-- **AC-3** (D-3, C4) The model holds a clear space at the +Y end for nine wires of G13 bent 180° within G15, with the plug seated (G14).
-- **AC-4** (D-6, C9) No enclosure wall is thinner than 3.00 mm, measured on the model.
-- **AC-5** (D-6, C6) A USB-C plug reaches full depth through the enclosure opening (plug body size: Q23).
+- **AC-1** (D-1, D-2, D-5, D-6) No two parts of the assembly overlap; minimum clearance 0.20 mm, except between faces meant to touch (Q14).
+- **AC-2** (D-2, D-4, C10) Judged on the printed final build, not on this one. The XIAO stays put when a USB-C cable is plugged in and pulled out; load, number of cycles and allowed movement are set in the final spec.
+- **AC-3** (D-3, C4) The model holds a clear space at the +Y end for nine wires of G13 bent 180° within G15, with the plug seated (G14), and G13 of room over the XIAO for the crossing wires (C7).
+- **AC-4** (D-6, C9) No outer wall is thinner than 3.00 mm, and no rim, rib, lip or pocket skin thinner than 1.50 mm, measured on the model.
+- **AC-5** (D-6, C6) A USB-C plug reaches full depth through the enclosure opening (plug body: G20).
 - **AC-6** (D-7) Bench gate, Tirta: accepts or rejects the area above the picture on the model at the end of the iterations.
 - **AC-7** (D-8, C13, C15) The change log has one line per accepted change: number, what Tirta asked, the part and dimension, old value → new value in mm, and any AC or constraint Tirta chose to relax. Every logged final value equals the value in the saved model.
 - **AC-8** (D-5, D-6, C12) After the last change, all automated ACs are run again on the saved model and reported, not only those the last change touched.
-- **AC-9** (D-9, C17) The front frame has a seat for the glass at its caliper-measured size plus the Q14 clearance, and the glass covers the whole 27.00 × 27.00 mm picture.
+- **AC-9** (D-9, C17) The front frame has a seat for the glass at its G17 size plus 0.20 mm per side, and the glass covers the whole 27.00 × 27.00 mm picture.
 
 ## 5. Non-Goals
 
@@ -138,54 +152,49 @@ Thresholds marked Q14 are still open.
 - **Q16. Standoffs only.**
   - **Answer:** glue or tape is fine for the XIAO. The keychain loop moved to Q18. → D-4
 
+### Questions (answered 2026-12-14)
+- **Q6. Screws.**
+  - **Answer:** M2.5 button heads. → G18, G19, C21
+- **Q11. Antenna.**
+  - **Answer:** keep the ceramic antenna and test the upload range later. → C6
+- **Q12. Access.**
+  - **Answer:** pin holes for BOOT and RESET; the LED stays hidden. → C22
+- **Q13. Size limit.**
+  - **Answer:** 3 mm walls, about 40 × 65 × 17.6 mm. → C9
+- **Q14. Pass or fail.**
+  - **Answer:** 0.2 mm minimum clearance, except where faces are meant to touch. Plug test limits wait for the final build. → AC-1, AC-2
+- **Q15. How it is printed.**
+  - **Answer:** FDM, PETG, 0.4 mm nozzle, no heat-set inserts. Tirta also dictated "printing at PM9", which is not understood: confirm before the final spec (this build is not printed). → NG-2
+- **Q17. Bend gap, outside or inside.**
+  - **Answer:** across the outside of the wires. → G15, A3
+- **Q18. Area above the picture.**
+  - **Answer:** a flat face, a loop at a top corner, nothing engraved. → C20, D-7
+- **Q19. How it opens.**
+  - **Answer:** two parts: the back cover screws into the standoff tips, the front frame snaps onto it. → C18
+- **Q20. Front.**
+  - **Answer:** the frame covers the display up to the picture. → C19
+- **Q21. What counts as a wall.**
+  - **Answer:** the 3 mm minimum is for outer walls; pockets, ribs and lips may be 1.5 mm. → C9, AC-4
+- **Q22. Wire routing.**
+  - **Answer:** USB at −X, wires cross over the shield. → C23
+- **Q23. USB plug body.**
+  - **Answer:** assume 12 × 7 mm until measured. → G20, AC-5
+- **Q24. Decision and place in the plan.**
+  - **Answer:** this is case v1; restart if the size looks unacceptable on screen. → D-6
+- **Q25. Front glass.**
+  - **Answer:** stuck to a printed lip; it need not hide the screws; the picture depth is fine. → C24, C21
+
 ### Open questions
-
-Blocking: a wrong guess changes the enclosure's shape.
-
-- **Q6. Screws.** What is the standoff thread (M2.5?), and how wide and how tall are the screw heads on the display side? *(owner: Tirta, caliper)*
-  - The CAD has only a Ø2.50 bore and no screws. The glass stands 1.15 mm above the board front, so a taller head pokes past it and the front frame needs a pocket for it.
-- **Q13. Size limit.** Is the size below acceptable, and are the walls 3 or 5 mm? *(owner: Tirta)*
-  - Estimated outside size, with 0.5 mm clearance per side and a front frame as thick as the walls (Appendix A): 3 mm walls give about 40 × 65 × 17.6 mm, 5 mm walls about 44 × 69 × 21.6 mm, both with an 8 mm bend. A 10 mm bend adds 2 mm of thickness.
-  - Suggested: 3 mm walls.
-- **Q17. Bend gap, outside or inside.** Is the 8 to 10 mm measured across the outside of the bent wire, or is it the empty space between the two legs? *(owner: Tirta)*
-  - The spec assumes outside (A3). If it is the inside, the case gets 4 mm thicker.
-- **Q18. Area above the picture.** What goes there, and is the keychain loop part of it? *(owner: Tirta)*
-  - The empty band is about 20.7 mm tall above the picture, against 17.3 mm below it and 6.5 mm at the sides (3 mm walls). The picture therefore sits nearly centred in the outline.
-  - Options: a loop hole or slot in a corner, clear of the wires; an engraved or raised name, date or pattern; a shape taken from the Kodak Slidetag, the plan's form reference.
-  - Suggested: the loop in a top corner, with a name or date engraved beside it.
-- **Q19. How it opens.** Two parts (front frame and back cover with the XIAO pocket), or three (front frame, clamp plate, back cover)? Where may screws show? *(owner: Tirta)*
-  - Two parts is thinner. Four screws from the back into the standoff tips would keep the front clean, but then something else has to hold the front frame on.
-  - Suggested: two parts.
-- **Q20. Front.** Under the glass, does the frame cover the display up to the picture, leaving a 27 × 27 mm window, or show the whole 31.8 × 37.3 mm panel? *(owner: Tirta)*
-
-Needed before a build, but they do not change the overall shape.
-
-- **Q11. Antenna.** With USB out of a long side, the ceramic antenna ends up near the middle of the display board. Accept that and test the upload range, or use the U.FL connector? What range is enough? *(owner: Tirta)*
-- **Q12. Access.** Must BOOT and RESET be reachable when closed, for example through pin holes in the back cover? Must the user LED be visible? *(owner: Tirta)*
-- **Q14. Pass or fail.** Minimum clearance between parts, the plug and pull test, and is there a shake or drop test? *(owner: Tirta)*
-- **Q15. How it is printed.** FDM or resin, material, layer height or nozzle, the clearance it holds, heat-set inserts or not, and how often it gets opened. *(owner: Tirta)*
-- **Q25. Front glass.** Is the glass stuck to a printed lip in the frame, or straight onto the display? May the frame rim beside it be thinner than 3 mm? *(owner: Tirta)*
-  - A 35.3 mm glass in a 40.0 mm wide case leaves a 2.1 mm rim on each side. Keeping 3 mm makes the case 41.7 mm wide.
-  - The back of a protector is sticky. On a lip, the sticky side faces the display across a small gap and can catch dust. Straight on the display there is no gap, but peeling it off could damage the panel. Suggested: the lip.
-  - Centred on the panel, the glass covers the four standoff positions, so any front screws end up under it (Q19).
-- **Q21. What counts as a wall.** Does the 3 mm minimum cover only the outer shell, or also the pocket rim, ribs and the rim round the USB opening? *(owner: Tirta)*
-- **Q22. Wire routing.** Which side of the XIAO do the crossing wires take? *(owner: Tirta)*
-  - Suggested: USB at −X (left, seen from the front), which puts the five-wire row next to the 9-pin connector, so only four wires cross.
-  - Suggested: cross over the shield. It needs 0.79 mm more than the USB height. Crossing under the flat side moves the XIAO about 1.5 mm further back and leaves only 2.4 mm of material behind the plug opening with an 8 mm bend and a 3 mm wall.
-- **Q23. USB plug body.** Width and height of the plastic body on the cable you will use. *(owner: Tirta, caliper)*
-  - The metal USB tip sticks out 1.51 mm from the XIAO board, less than any allowed wall, so the plug's body has to enter the opening.
-- **Q24. Decision and place in the plan.** Is this case v1 (phase 5)? What result on screen, or later on the printed final build, would send the design back to the start? *(owner: Tirta)*
+None.
 
 ### Assumptions (treat as true until changed)
-- **A1.** The XIAO's flat side needs electrical insulation from the display board's parts (it has exposed pads). ⚠ *Unconfirmed: Tirta to agree that the tape of C8 does this job; affects C3, C8, D-1.*
+- **A1.** ✅ *Confirmed (Tirta, 2026-12-14).* The XIAO's flat side needs electrical insulation from the display board's parts (it has exposed pads); the tape of C8 does this job.
 - **A2.** ✅ *Confirmed (Q8).* The STEP file matches the XIAO ESP32C6 on the bench.
-- **A3.** The bend gap G15 is measured across the outside of the wire, and the wires leave the 9-pin connector at half its height. ⚠ *Unconfirmed: Q17 and a photo of the seated plug; affects G15, AC-3, Q13.*
-- **A4.** The 6 mm standoffs stay. ⚠ *Unconfirmed: Tirta to say if longer ones are wanted; affects G2, G3, Q19.*
-- **A5.** The Apple Watch Ultra protector measures about 35.3 × 42.7 mm, is flat, and is clear to the edge. ⚠ *Unconfirmed: Tirta buys one and measures it before the build; affects G17, C17, AC-9, Q13, Q25.*
+- **A3.** ✅ *Confirmed (Q17, Tirta 2026-12-14).* The bend gap G15 is measured across the outside of the wire, and the wires leave the 9-pin connector at half its height.
+- **A4.** ✅ *Confirmed (Tirta, 2026-12-14).* The 6 mm standoffs stay.
+- **A5.** ✅ *Accepted for this build (Tirta, 2026-12-14), not measured.* The Apple Watch Ultra protector is taken as 35.3 × 42.7 mm, flat and clear to the edge; measure one before the final spec.
 
 ## 7. Builder Instructions
-
-Not final: do not build while the Status is Draft.
 
 1. Read the whole spec. Ask only what it does not answer, then wait for "go".
 2. Produce only the FreeCAD assembly and its enclosure. If what you are asked for doesn't fit, stop and say so.
