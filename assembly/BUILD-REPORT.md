@@ -5,7 +5,7 @@ Case **40.2 × 65.0 × 16.9 mm**. Nothing here is for printing (NG-2).
 
 ## Read first
 
-1. **16.9 mm thick, not the 16.2 mm quoted when option A was chosen.** The plastic above and below the glass is part of the outer shell, so it was built to 3.00 mm (C9). Below the panel the FPC stands 0.30 mm proud of the board, which sets the minimum. If that plate is ruled non-structural, `Params.front_wall` = 0.8 gives 16.23 mm (tried in memory: AC-1, 3, 5, 9 and 10 still pass; the plate is then 2.33 to 2.63 mm and the glass clears the screw heads by 0.20).
+1. **Settled 2026-12-15: Tirta keeps 3 mm (16.9 mm).** **16.9 mm thick, not the 16.2 mm quoted when option A was chosen.** The plastic above and below the glass is part of the outer shell, so it was built to 3.00 mm (C9). Below the panel the FPC stands 0.30 mm proud of the board, which sets the minimum. If that plate is ruled non-structural, `Params.front_wall` = 0.8 gives 16.23 mm (tried in memory: AC-1, 3, 5, 9 and 10 still pass; the plate is then 2.33 to 2.63 mm and the glass clears the screw heads by 0.20).
 2. **The glass sits 1.8 mm higher than centred.** With the assumed 8 mm corner radius, a centred protector would leave part of each top screw head outside the glass. `Params.glass_shift` works this out from the radius: 0 at 3 mm, 0.2 at 5 mm, 3.2 at 10 mm.
 3. **The picture is 2.35 mm below the front surface** (panel front at Z 0, glass front at Z 2.35).
 4. **The 0.20 mm seam between frame and cover is open**, so the board edge shows through it at the sides and bottom. AC-1 asks for that gap: the seam is not listed as a place where parts are meant to touch.
