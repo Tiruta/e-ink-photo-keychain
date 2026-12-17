@@ -1,0 +1,246 @@
+# Display-test serial log, XIAO ESP32-C6, ESP-IDF build display-planA-off (firmware spec v0.5, app 0.5-idf.1)
+# Pasted by Tirta in the project thread, 2026-12-14 ~09:07 WIB. Two runs of:
+#   python firmware/esp-idf/build.py flash -p COM3 --mode display
+# Kept verbatim: the esptool chip header and everything from the monitor onwards.
+# Left out (identical in both runs): the build.py / ninja / check_sizes lines between the command and "esptool v5.7.0".
+# Both runs: build OK, errors 0, project warnings 0, 259200 B app, 16.9 % of 1536000 B partition, embedded OK;
+#   ELF factory_bin 28800 B == ImageData.cpp Image6color; face_bin 28800 B == out/face.bin;
+#   esptool: "No changed sectors found" for all three images (same image already in flash), verified.
+
+######## RUN 1 ########
+esptool v5.7.0
+Serial port COM3:
+Connecting...
+Connected to ESP32-C6 on COM3:
+Chip type:          ESP32-C6FH4 (QFN32) (revision v0.2)
+Features:           Wi-Fi 6, BT 5 (LE), IEEE802.15.4, Single Core + LP Core, 160MHz, Embedded Flash 4MB
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                a0:f2:62:ff:fe:78:62:e8
+BASE MAC:           a0:f2:62:78:62:e8
+MAC_EXT:            ff:fe
+[...]
+Hard resetting via RTS pin...
+Executing action: monitor
+--- WARNING: GDB cannot open serial ports accessed as COMx
+--- NOTE: Using \\.\COM3 instead...
+--- esp-idf-monitor 1.11.0 on \\.\COM3 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+I (216) epd: BUSY wait reset         level at start 0 (busy), hiESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x15 (USB_UART_HPSYS),boot:0x1f (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40804ffa
+--- 0x40804ffa: spi_ll_apply_config at C:/esp/v6.1.1/esp-idf/components/esp_hal_gpspi/esp32c6/include/hal/spi_ll.h:264(inlined by) spi_hal_user_start at C:/esp/v6.1.1/esp-idf/components/esp_hal_gpspi/spi_hal_iram.c:230
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875730,len:0x156c
+load:0x4086b910,len:0xd14
+--- 0x4086b910: esp_bootloader_get_description at C:/esp/v6.1.1/esp-idf/components/esp_bootloader_format/esp_bootloader_desc.c:40
+load:0x4086e610,len:0x3184
+--- 0x4086e610: is_xmc_chip_strict at C:/esp/v6.1.1/esp-idf/components/bootloader_support/bootloader_flash/src/bootloader_flash.c:911
+entry 0x4086b91a
+--- 0x4086b91a: call_start_cpu0 at C:/esp/v6.1.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+I (23) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (23) boot: compile time Dec  6 2026 10:47:20
+I (23) boot: chip revision: v0.2
+I (24) boot.esp32c6: SPI Speed      : 80MHz
+I (24) boot.esp32c6: SPI Mode       : DIO
+I (24) boot.esp32c6: SPI Flash Size : 4MB
+I (24) boot: Partition Table:
+I (25) boot: ## Label            Usage          Type ST Offset   Length
+I (25) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (26) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (26) boot:  2 factory          factory app      00 00 00010000 00177000
+I (27) esp_image: segment 0: paddr=00010020 vaddr=42020020 size=18fd8h (102360) map
+I (48) esp_image: segment 1: paddr=00029000 vaddr=40800000 size=07018h ( 28696) load
+I (54) esp_image: segment 2: paddr=00030020 vaddr=42000020 size=18a28h (100904) map
+I (75) esp_image: segment 3: paddr=00048a50 vaddr=40807018 size=04f44h ( 20292) load
+I (80) esp_image: segment 4: paddr=0004d99c vaddr=4080bf60 size=01ac0h (  6848) load
+I (84) boot: Loaded app from partition at offset 0x10000
+I (86) cpu_start: Unicore app
+I (94) cpu_start: Pro cpu start user code
+I (94) cpu_start: cpu freq: 160000000 Hz
+I (94) app_init: Application information:
+I (94) app_init: Project name:     keychain
+I (95) app_init: App version:      0.5-idf.1
+I (95) app_init: Compile time:     Dec  6 2026 10:46:59
+I (95) app_init: ELF file SHA256:  5c1b8e8f5...
+I (95) app_init: ESP-IDF:          v6.1.1
+I (95) efuse_init: Min chip rev:     v0.0
+I (96) efuse_init: Max chip rev:     v0.99
+I (96) efuse_init: Chip rev:         v0.2
+I (96) heap_init: Initializing. RAM available for dynamic allocation:
+I (97) heap_init: At 40815B80 len 00066A90 (410 KiB): RAM
+I (97) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+I (97) heap_init: At 50000064 len 00003F84 (15 KiB): RTCRAM
+I (98) spi_flash: detected chip: generic
+I (98) spi_flash: flash io: dio
+I (99) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (99) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (100) main_task: Started on CPU0
+I (100) main_task: Calling app_main()
+I (100) keychain: ==== E-Ink Photo Keychain ====
+I (100) keychain: framework: ESP-IDF v6.1.1, app 0.5-idf.1 (firmware-SPEC 0.5), built Dec  6 2026 10:46:59
+I (101) keychain: mode: DISPLAY_TEST | captive plan: A (popup) | CLEAR_BEFORE_IMAGE: OFF
+I (101) keychain: pins (G5): DIN GPIO18, CLK GPIO19, CS GPIO1, DC GPIO2, RST GPIO21, BUSY GPIO22, PWR GPIO23
+I (101) keychain: SPI 10000000 Hz mode 0 | BUSY LOW = busy (G14) | frame 28800 B | G2 27000 ms | G3 180 s | G4 300 s
+I (102) refresh: reset reason: 11 (no watchdog restart recorded)
+I (102) keychain: antenna: GPIO3=0 (RF switch control on), GPIO14=0 (built-in ceramic antenna)
+I (103) dev: SPI2: MOSI GPIO18, SCLK GPIO19, mode 0, requested 10000000 Hz, actual 10000 kHz
+I (103) keychain: panel module unpowered: PWR GPIO23 reads 0
+I (104) keychain: display test: no WiFi
+I (104) display_test: band 1 of 6, rows   0- 39 (top to bottom): black  code 0x0, bytes 0x00
+I (105) display_test: band 2 of 6, rows  40- 79 (top to bottom): white  code 0x1, bytes 0x11
+I (106) display_test: band 3 of 6, rows  80-119 (top to bottom): yellow code 0x2, bytes 0x22
+I (107) display_test: band 4 of 6, rows 120-159 (top to bottom): red    code 0x3, bytes 0x33
+I (107) display_test: band 5 of 6, rows 160-199 (top to bottom): blue   code 0x5, bytes 0x55
+I (108) display_test: band 6 of 6, rows 200-239 (top to bottom): green  code 0x6, bytes 0x66
+I (108) display_test: step 1: six bands (US-1)
+I (108) refresh: G4 watchdog armed: restart in 299 s unless the refresh completes
+I (109) refresh: refresh #1 start: six bands (US-1)
+I (109) refresh: [six bands (US-1)] C9 1/6 PWR high (GPIO23)
+I (109) refresh: [six bands (US-1)] C9 2/6 Init
+I (109) display_test: press BOOT for the next frame (factory frame G19 (US-2 step 2)); presses within 180 s of the last refresh are refused
+I (216) epd: BUSY wait reset         level at start 0 (busy), high after 43 ms (4 polls), level now 1, +20 ms settle
+I (248) epd: BUSY wait init          level at start 1 (idle), high after 0 ms (0 polls), level now 1, +20 ms settle
+I (248) refresh: [six bands (US-1)] C9 3/6 frame write: cmd 0x10 + 28800 bytes
+I (676) refresh: [six bands (US-1)] frame write took 428 ms
+I (676) refresh: [six bands (US-1)] C9 4/6 TurnOn
+I (796) epd: BUSY wait turnon 0x04   level at start 0 (busy), high after 98 ms (9 polls), level now 1, +20 ms settle
+I (28702) epd: BUSY wait turnon 0x12   level at start 0 (busy), high after 27863 ms (2533 polls), level now 1, +20 ms settle
+I (28811) epd: BUSY wait turnon 0x02   level at start 0 (busy), high after 87 ms (8 polls), level now 1, +20 ms settle
+I (28832) refresh: [six bands (US-1)] TurnOn BUSY total 28048 ms (G2 27000 ms +/-30% = 18900..35100 ms: in range)
+I (28832) refresh: [six bands (US-1)] C9 5/6 Sleep issued (cmd 0x07, data 0xA5)
+I (30833) refresh: [six bands (US-1)] C9 6/6 PWR low issued (GPIO23 reads 0), RST low
+I (30833) refresh: [six bands (US-1)] cycle done in 30723 ms
+I (30833) refresh: refresh #1 complete in 30724 ms (30724 ms since the request started)
+W (112056) display_test: BOOT: refused, 99 s remaining (last refresh ended 81 s ago, G3 = 180 s); next would be factory frame G19 (US-2 step 2)
+W (155656) display_test: BOOT: refused, 56 s remaining (last refresh ended 124 s ago, G3 = 180 s); next would be factory frame G19 (US-2 step 2)
+I (251846) display_test: BOOT: step 2: factory frame G19 (US-2 step 2)
+I (251846) refresh: G4 watchdog armed: restart in 299 s unless the refresh completes
+I (251846) refresh: refresh #2 start: factory frame G19 (US-2 step 2)
+I (251846) refresh: [factory frame G19 (US-2 step 2)] C9 1/6 PWR high (GPIO23)
+I (251847) refresh: [factory frame G19 (US-2 step 2)] C9 2/6 Init
+I (251954) epd: BUSY wait reset         level at start 0 (busy), high after 44 ms (4 polls), level now 1, +20 ms settle
+I (251986) epd: BUSY wait init          level at start 1 (idle), high after 0 ms (0 polls), level now 1, +20 ms settle
+I (251986) refresh: [factory frame G19 (US-2 step 2)] C9 3/6 frame write: cmd 0x10 + 28800 bytes
+I (252416) refresh: [factory frame G19 (US-2 step 2)] frame write took 429 ms
+I (252416) refresh: [factory frame G19 (US-2 step 2)] C9 4/6 TurnOn
+I (252537) epd: BUSY wait turnon 0x04   level at start 0 (busy), high after 98 ms (9 polls), level now 1, +20 ms settle
+I (280432) epd: BUSY wait turnon 0x12   level at start 0 (busy), high after 27852 ms (2532 polls), level now 1, +20 ms settle
+I (280541) epd: BUSY wait turnon 0x02   level at start 0 (busy), high after 87 ms (8 polls), level now 1, +20 ms settle
+I (280562) refresh: [factory frame G19 (US-2 step 2)] TurnOn BUSY total 28037 ms (G2 27000 ms +/-30% = 18900..35100 ms: in range)
+I (280562) refresh: [factory frame G19 (US-2 step 2)] C9 5/6 Sleep issued (cmd 0x07, data 0xA5)
+I (282563) refresh: [factory frame G19 (US-2 step 2)] C9 6/6 PWR low issued (GPIO23 reads 0), RST low
+I (282563) refresh: [factory frame G19 (US-2 step 2)] cycle done in 30716 ms
+I (282563) refresh: refresh #2 complete in 30717 ms (30767 ms since the request started)
+
+Done
+
+######## RUN 2 ########
+esptool v5.7.0
+Serial port COM3:
+Connecting...
+Connected to ESP32-C6 on COM3:
+Chip type:          ESP32-C6FH4 (QFN32) (revision v0.2)
+Features:           Wi-Fi 6, BT 5 (LE), IEEE802.15.4, Single Core + LP Core, 160MHz, Embedded Flash 4MB
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                a0:f2:62:ff:fe:78:62:e8
+BASE MAC:           a0:f2:62:78:62:e8
+MAC_EXT:            ff:fe
+[...]
+Hard resetting via RTS pin...
+Executing action: monitor
+--- WARNING: GDB cannot open serial ports accessed as COMx
+--- NOTE: Using \\.\COM3 instead...
+--- esp-idf-monitor 1.11.0 on \\.\COM3 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+I (107) display_test: band 4 of 6, rows 120-159 (top to bottom):ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x15 (USB_UART_HPSYS),boot:0x1f (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40804e96
+--- 0x40804e96: spi_ll_set_addr_bitlen at C:/esp/v6.1.1/esp-idf/components/esp_hal_gpspi/esp32c6/include/hal/spi_ll.h:972(inlined by) spi_hal_setup_trans at C:/esp/v6.1.1/esp-idf/components/esp_hal_gpspi/spi_hal_iram.c:195
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875730,len:0x156c
+load:0x4086b910,len:0xd14
+load:0x4086e610,len:0x3184
+--- 0x4086b910: esp_bootloader_get_description at C:/esp/v6.1.1/esp-idf/components/esp_bootloader_format/esp_bootloader_desc.c:40
+--- 0x4086e610: is_xmc_chip_strict at C:/esp/v6.1.1/esp-idf/components/bootloader_support/bootloader_flash/src/bootloader_flash.c:911
+entry 0x4086b91a
+--- 0x4086b91a: call_start_cpu0 at C:/esp/v6.1.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+I (23) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (23) boot: compile time Dec  6 2026 10:47:20
+I (23) boot: chip revision: v0.2
+I (24) boot.esp32c6: SPI Speed      : 80MHz
+I (24) boot.esp32c6: SPI Mode       : DIO
+I (24) boot.esp32c6: SPI Flash Size : 4MB
+I (24) boot: Partition Table:
+I (25) boot: ## Label            Usage          Type ST Offset   Length
+I (25) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (26) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (26) boot:  2 factory          factory app      00 00 00010000 00177000
+I (27) esp_image: segment 0: paddr=00010020 vaddr=42020020 size=18fd8h (102360) map
+I (48) esp_image: segment 1: paddr=00029000 vaddr=40800000 size=07018h ( 28696) load
+I (54) esp_image: segment 2: paddr=00030020 vaddr=42000020 size=18a28h (100904) map
+I (75) esp_image: segment 3: paddr=00048a50 vaddr=40807018 size=04f44h ( 20292) load
+I (80) esp_image: segment 4: paddr=0004d99c vaddr=4080bf60 size=01ac0h (  6848) load
+I (84) boot: Loaded app from partition at offset 0x10000
+I (86) cpu_start: Unicore app
+I (94) cpu_start: Pro cpu start user code
+I (94) cpu_start: cpu freq: 160000000 Hz
+I (94) app_init: Application information:
+I (94) app_init: Project name:     keychain
+I (95) app_init: App version:      0.5-idf.1
+I (95) app_init: Compile time:     Dec  6 2026 10:46:59
+I (95) app_init: ELF file SHA256:  5c1b8e8f5...
+I (95) app_init: ESP-IDF:          v6.1.1
+I (96) efuse_init: Min chip rev:     v0.0
+I (96) efuse_init: Max chip rev:     v0.99
+I (96) efuse_init: Chip rev:         v0.2
+I (96) heap_init: Initializing. RAM available for dynamic allocation:
+I (97) heap_init: At 40815B80 len 00066A90 (410 KiB): RAM
+I (97) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+I (97) heap_init: At 50000064 len 00003F84 (15 KiB): RTCRAM
+I (98) spi_flash: detected chip: generic
+I (98) spi_flash: flash io: dio
+I (99) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (99) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (100) main_task: Started on CPU0
+I (100) main_task: Calling app_main()
+I (100) keychain: ==== E-Ink Photo Keychain ====
+I (100) keychain: framework: ESP-IDF v6.1.1, app 0.5-idf.1 (firmware-SPEC 0.5), built Dec  6 2026 10:46:59
+I (101) keychain: mode: DISPLAY_TEST | captive plan: A (popup) | CLEAR_BEFORE_IMAGE: OFF
+I (101) keychain: pins (G5): DIN GPIO18, CLK GPIO19, CS GPIO1, DC GPIO2, RST GPIO21, BUSY GPIO22, PWR GPIO23
+I (101) keychain: SPI 10000000 Hz mode 0 | BUSY LOW = busy (G14) | frame 28800 B | G2 27000 ms | G3 180 s | G4 300 s
+I (102) refresh: reset reason: 11 (no watchdog restart recorded)
+I (102) keychain: antenna: GPIO3=0 (RF switch control on), GPIO14=0 (built-in ceramic antenna)
+I (103) dev: SPI2: MOSI GPIO18, SCLK GPIO19, mode 0, requested 10000000 Hz, actual 10000 kHz
+I (103) keychain: panel module unpowered: PWR GPIO23 reads 0
+I (104) keychain: display test: no WiFi
+I (104) display_test: band 1 of 6, rows   0- 39 (top to bottom): black  code 0x0, bytes 0x00
+I (105) display_test: band 2 of 6, rows  40- 79 (top to bottom): white  code 0x1, bytes 0x11
+I (106) display_test: band 3 of 6, rows  80-119 (top to bottom): yellow code 0x2, bytes 0x22
+I (107) display_test: band 4 of 6, rows 120-159 (top to bottom): red    code 0x3, bytes 0x33
+I (107) display_test: band 5 of 6, rows 160-199 (top to bottom): blue   code 0x5, bytes 0x55
+I (108) display_test: band 6 of 6, rows 200-239 (top to bottom): green  code 0x6, bytes 0x66
+I (108) display_test: step 1: six bands (US-1)
+I (109) refresh: G4 watchdog armed: restart in 299 s unless the refresh completes
+I (109) refresh: refresh #1 start: six bands (US-1)
+I (109) refresh: [six bands (US-1)] C9 1/6 PWR high (GPIO23)
+I (109) refresh: [six bands (US-1)] C9 2/6 Init
+I (109) display_test: press BOOT for the next frame (factory frame G19 (US-2 step 2)); presses within 180 s of the last refresh are refused
+I (216) epd: BUSY wait reset         level at start 0 (busy), high after 43 ms (4 polls), level now 1, +20 ms settle
+I (248) epd: BUSY wait init          level at start 1 (idle), high after 0 ms (0 polls), level now 1, +20 ms settle
+I (248) refresh: [six bands (US-1)] C9 3/6 frame write: cmd 0x10 + 28800 bytes
+I (676) refresh: [six bands (US-1)] frame write took 428 ms
+I (676) refresh: [six bands (US-1)] C9 4/6 TurnOn
+I (796) epd: BUSY wait turnon 0x04   level at start 0 (busy), high after 98 ms (9 polls), level now 1, +20 ms settle
+I (28669) epd: BUSY wait turnon 0x12   level at start 0 (busy), high after 27830 ms (2530 polls), level now 1, +20 ms settle
+I (28778) epd: BUSY wait turnon 0x02   level at start 0 (busy), high after 87 ms (8 polls), level now 1, +20 ms settle
+I (28799) refresh: [six bands (US-1)] TurnOn BUSY total 28015 ms (G2 27000 ms +/-30% = 18900..35100 ms: in range)
+I (28799) refresh: [six bands (US-1)] C9 5/6 Sleep issued (cmd 0x07, data 0xA5)
+I (30800) refresh: [six bands (US-1)] C9 6/6 PWR low issued (GPIO23 reads 0), RST low
+I (30800) refresh: [six bands (US-1)] cycle done in 30690 ms
+I (30800) refresh: refresh #1 complete in 30691 ms (30691 ms since the request started)

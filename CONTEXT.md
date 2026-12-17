@@ -20,12 +20,13 @@ A failed check goes back to step 1, never into a patch of the output. Stage 5 br
 | 3 | Bench | [bench/CONTEXT.md](bench/CONTEXT.md) | a firmware image, `out/*.bin`, `frames/` |
 | 4 | Module CAD (feeds stage 5) | [cad/CONTEXT.md](cad/CONTEXT.md) | — (independent of stages 1–3; its bench gate AC-10 goes to `bench/`) |
 | 5 | Assembly and enclosure | [assembly/CONTEXT.md](assembly/CONTEXT.md) | `cad/module.step`, `cad/module.FCStd` |
+| 6 | Custom PCB (spec in draft) | [pcb/CONTEXT.md](pcb/CONTEXT.md) | the panel datasheet; module CAD Givens; later feeds a case v2 in stage 5 |
 
 **Invariant broken on purpose:** the stage folders are not numbered (`web/`, `firmware/`, `cad/`, not `01_…`). The page and firmware scripts (`mock_server.py`, `run_tests.py`, `make_fixtures.py`, `contract_test.py`, `build.py`) and both specs (page C10, firmware C21) hard-code these names. Renaming them is a spec change plus a rebuild, not a folder move. This table carries the order instead.
 
 ## Project phases (from the plan)
 
-Phases 1–3 map onto stages 1–3. Stage 4 (module CAD) is the reference model the enclosure and the custom PCB are drawn against. Stage 5 (assembly and enclosure) is the start of phase 5, case v1. Phases 4 and 6 (ghosting soak, custom PCB) have no folder yet: create one, with a spec and a `CONTEXT.md`, when the work starts. The phase list lives in [_shared/prototype-plan.md](_shared/prototype-plan.md).
+Phases 1–3 map onto stages 1–3. Stage 4 (module CAD) is the reference model the enclosure and the custom PCB are drawn against. Stage 5 (assembly and enclosure) is the start of phase 5, case v1. Phase 6 (custom PCB) started 2026-12-15 as stage 6, `pcb/`, with a draft build spec. Phase 4 (ghosting soak) has no folder yet: create one, with a spec and a `CONTEXT.md`, when the work starts. The phase list lives in [_shared/prototype-plan.md](_shared/prototype-plan.md).
 
 ## Status from disk
 
@@ -37,6 +38,7 @@ Phases 1–3 map onto stages 1–3. Stage 4 (module CAD) is the reference model 
 | Firmware automated ACs | `firmware/check.md`, then `firmware/arduino/build/matrix-report.json` |
 | Module CAD built | whether `cad/module.FCStd` exists; spec Status line first if not |
 | Module CAD automated ACs | `cad/check.md`, then `cad/BUILD-REPORT.md` |
+| Custom PCB | Status line of `specs/custom-pcb-SPEC.md` |
 | Assembly and enclosure | Status line of `specs/module-assembly-SPEC.md`; then whether `assembly/assembly.FCStd` exists, then `assembly/check.md` |
 | Physical parts in hand or still open | `_shared/parts.md` |
 | Device ACs | `bench/*.md`, one file per session, AC verdicts inside |

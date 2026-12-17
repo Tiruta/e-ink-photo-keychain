@@ -2,10 +2,10 @@
 
 Run from the workspace root:  python -I _tools/status_previews.py
 
-Reads (never writes): cad/module.FCStd, web/index.html, web-test/fixtures/photos/face.jpg, out/face.png,
+Reads (never writes): cad/module.FCStd, assembly/assembly.FCStd, web/index.html, web-test/fixtures/photos/face.jpg, out/face.png,
 out/dither-comparison-top-chroma1-bottom-chroma10.png. Writes only status/img/*.png.
 Needs FreeCAD 1.1 (freecadcmd), OpenSCAD (openscad.com) and Chrome, at the paths below.
-CAD: freecadcmd meshes each top-level part of module.FCStd to STL in a temp folder, OpenSCAD colours and renders them.
+CAD: freecadcmd meshes each part (top level, or only inside groups) of both models to STL in a temp folder, OpenSCAD colours and renders them.
 Page: headless Chrome loads web/index.html at 390 px, picks face.jpg through the file input (CDP), screenshots it.
 """
 import base64, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
@@ -24,26 +24,55 @@ PARTS = [("Panel_Glass", "[0.6,0.6,0.6]"), ("Panel_Ledge", "[0.4,0.4,0.4]"), ("P
          ("PCB", "[0,0.2,0.7]"), ("Conn_FPC24", "[0.9,0.87,0.75]"), ("Conn_9pin", "[0.15,0.15,0.15]"),
          ("KeepOut_Passives", "[0.85,0.1,0.1],0.55")] + [("Spacer_" + s, "[0.75,0.6,0.25]") for s in ("TL", "TR", "BL", "BR")]
 
+# Assembly (assembly/BUILD-REPORT.md): closed case, and the inside with front parts hidden and the cover see-through.
+GREY, BLUE, GOLD, STEEL = "[0.6,0.6,0.6]", "[0,0.2,0.7]", "[0.75,0.6,0.25]", "[0.55,0.57,0.6]"
+MODULE = [("Display_PCB", BLUE), ("Panel_Glass", GREY), ("Panel_Ledge", "[0.4,0.4,0.4]"), ("Panel_Picture", "[0.95,0.95,0.95]"),
+          ("FPC", "[1,0.6,0]"), ("Conn_9pin", "[0.15,0.15,0.15]"), ("Conn_FPC24", "[0.9,0.87,0.75]"), ("Passives", "[0.85,0.1,0.1]")] + \
+         [("Standoff_" + s, GOLD) for s in ("TL", "TR", "BL", "BR")]
+SCREWS = [("Screw_%s_%s" % (a, b), STEEL) for a in ("front", "back") for b in ("TL", "TR", "BL", "BR")]
+ASM_VIEWS = [
+    ("assembly-closed.png", "0,0,0,55,0,25,150",
+     MODULE + [("Front_Frame", "[0.18,0.18,0.2]"), ("Back_Cover", "[0.25,0.25,0.28]"), ("Front_Glass", "[0.7,0.85,0.95],0.35")] + SCREWS),
+    ("assembly-inside.png", "0,0,0,235,0,205,150",
+     MODULE + SCREWS + [("XIAO", "[0.1,0.45,0.3]"), ("Cable_Space", "[1,0.8,0.2],0.5"), ("Plug_9pin", "[0.15,0.15,0.15]"),
+                        ("Back_Cover", "[0.25,0.25,0.28],0.18")]),
+]
+
 FC_SCRIPT = """
 import FreeCAD, MeshPart
 doc = FreeCAD.openDocument(%r, True)
 for o in doc.Objects:
-    if hasattr(o, 'Shape') and not o.Shape.isNull() and not o.InList and o.Shape.Volume > 0:
+    if o.TypeId == 'App::DocumentObjectGroup' or any(p.TypeId != 'App::DocumentObjectGroup' for p in o.InList):
+        continue
+    if hasattr(o, 'Shape') and not o.Shape.isNull() and o.Shape.Volume > 0:
         MeshPart.meshFromShape(Shape=o.Shape, LinearDeflection=0.02, AngularDeflection=0.2).write(%r + '/' + o.Name + '.stl')
 FreeCAD.closeDocument(doc.Name)
 """
 
 
-def cad(tmp):
-    src = os.path.join(ROOT, "cad", "module.FCStd").replace("\\", "/")
+def mesh(model, tmp):
+    os.makedirs(tmp, exist_ok=True)
+    src = os.path.join(ROOT, model).replace("\\", "/")
     subprocess.run([FREECAD, "-c", FC_SCRIPT % (src, tmp.replace("\\", "/"))], check=True, capture_output=True)
-    scad = os.path.join(tmp, "view.scad")
+
+
+def render(tmp, out, cam, parts):
+    scad = os.path.join(tmp, out + ".scad")
     with open(scad, "w") as f:
-        for name, col in PARTS:
+        for name, col in parts:
             f.write('color(%s) import("%s.stl");\n' % (col, name))
+    subprocess.run([OPENSCAD, "-o", os.path.join(IMG, out), "--imgsize=1000,800", "--camera=" + cam,
+                    "--colorscheme=Tomorrow", "--viewall", "--autocenter", scad], check=True, capture_output=True)
+
+
+def cad(tmp):
+    mod, asm = os.path.join(tmp, "module"), os.path.join(tmp, "assembly")
+    mesh(os.path.join("cad", "module.FCStd"), mod)
     for out, cam in (("module-front.png", "0,-3,-3,55,0,25,120"), ("module-back.png", "0,-3,-3,235,0,205,120")):
-        subprocess.run([OPENSCAD, "-o", os.path.join(IMG, out), "--imgsize=1000,800", "--camera=" + cam,
-                        "--colorscheme=Tomorrow", "--viewall", "--autocenter", scad], check=True, capture_output=True)
+        render(mod, out, cam, PARTS)
+    mesh(os.path.join("assembly", "assembly.FCStd"), asm)
+    for out, cam, parts in ASM_VIEWS:
+        render(asm, out, cam, parts)
 
 
 def page(tmp):

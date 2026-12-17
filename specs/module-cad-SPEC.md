@@ -1,11 +1,15 @@
 # Spec: Display Module CAD (Waveshare 1.54" e-Paper Module (E), FreeCAD reference model)
 
-Spec version: 0.7 (2026-12-07) · Level: **Full** · Deliverable: **code** · Status: **Ready for a v1 build**
+Spec version: 0.8 (2026-12-16) · Level: **Full** · Deliverable: **code** · Status: **Ready for a v1 build**
 
 > Process note (Spec-Driven Prototyping): this spec is the only artifact we keep. Fix problems by editing this
 > spec, then rebuild from scratch in a fresh session. Do not patch the output.
 
 ### Changelog
+- **0.8 (2026-12-16):** Tirta confirmed that the ribbon's contact pads are on the same face as the screen (Q23). Earlier versions put them toward the PCB and the stiffener away from it, so the model needs a rebuild.
+  - G19, G39, G40, C12, AC-5 and AC-6: after the fold the contacts face away from the PCB and the stiffener faces it, resting on the PCB back.
+  - So the tail sits 0.20 further from the PCB (base Z −3.05 to −2.95), the bend's centreline radius is 1.05, the tail ends at Y −18.90 (was −18.78) and the insertion depth is 4.16 (was 4.28).
+  - G17 (pin 1 at −X) and both connector blocks are unchanged. C15 and Appendix A carry the new path numbers.
 - **0.7 (2026-12-07):** Tirta added a placeholder block for the passive components on the board back: `KeepOut_Passives`, 20 (X) × 26 (Y) × 1 mm, centred between the two connector blocks (G41, Q22). Everything else is unchanged and confirmed accurate. The v0.5 model lacks the block, so it needs a rebuild.
   - C5 and C8 add the object; AC-8 checks it; AC-11 exempts it inside `KeepOut_Back`. It clears both connector blocks by 4.55 mm, the spacers by 1.11 mm in X, and the FPC tail by 4.87 mm in Y.
   - Q21 is skipped here because `module-cad-openscad-SPEC.md` (forked from 0.6) already uses it.
@@ -85,7 +89,7 @@ Frame: A1. "Front" = the viewing side. "Bottom edge" = the glass edge the FPC le
 | G16 | Contact length from tail end | 3.20 ±0.2 | mm | drawing (bottom view gives (3.1) as reference) | stated |
 | G17 | Pin 1 position | −X; the fold is about an X-parallel line, so it stays at −X after folding | – | drawing labels "1" and "24" | stated |
 | G18 | FPC thickness over the stiffener | 0.30 ±0.03 | mm | drawing side view | stated |
-| G19 | Stiffener: material, length from tail end, side | PI, 6.0 ±0.3, the side opposite the contacts | mm | drawing bottom view | stated |
+| G19 | Stiffener: material, length from tail end, side; contact face | PI, 6.0 ±0.3, the side opposite the contacts. Laid flat as drawn, the contacts are on the screen face and the stiffener on the back face | mm | drawing: contacts in the front view, stiffener in the bottom view; face confirmed by Tirta (Q23) | stated |
 | G20 | FPC base thickness (no stiffener) | 0.10 | mm | not in drawing; Tirta accepted (A3) | stated |
 | G21 | FPC width along its whole length | 12.50 (no taper at the glass) | mm | Tirta, measured (Q12) | measured |
 | G22 | Driver IC on the ledge | dropped: not visible on the module | – | Q12 | — |
@@ -105,19 +109,19 @@ Frame: A1. "Front" = the viewing side. "Bottom edge" = the glass edge the FPC le
 | G36 | Spacers | 4, female-female, hex 5.00 across flats (5.77 across corners), Ø2.50 bore, 6.00 long, on the PCB back, coaxial with the G29 holes; two flats parallel to X (A4) | mm | Tirta (Q8, A4) | measured |
 | G37 | PCB thickness | 1.60 | mm | Tirta (Q17) | measured |
 | G38 | FPC X range; contact placement | The whole FPC (glass, fold, tail) spans X −6.19 to +6.31 (G11, G12; centre +0.06). The 24 contacts are centred on that width: pin 1 centre X −5.69, pin 24 centre X +5.81. G34's "centred" is read to within this 0.06 | mm | Tirta (Q18); derived from G11, G12, G14 | decided |
-| G39 | Stiffener (completes G19) | 12.50 wide (= G21), 0.20 thick (= G18 − G20), 6.00 long from the tail end (Y −24.78 to −18.78), on the face away from the PCB: Z −3.05 to −2.85 | mm | Tirta (Q19); derived from G18 to G21 | decided |
-| G40 | Contact thickness | 0.035, on the PCB-facing face of the tail, recessed into the 0.10 base (24 pockets in `FPC`) so they stay out of the PCB: Z −2.785 to −2.75 | mm | Builder's choice (the drawing gives none), accepted by Tirta (Q19) | decided |
+| G39 | Stiffener (completes G19) | 12.50 wide (= G21), 0.20 thick (= G18 − G20), 6.00 long from the tail end (Y −24.90 to −18.90), on the PCB-facing face of the tail, resting on the PCB back: Z −2.95 to −2.75 | mm | Tirta (Q19, Q23); derived from G10, G18 to G21, G28 | decided |
+| G40 | Contact thickness | 0.035, on the face of the tail away from the PCB (G19), recessed into the 0.10 base (24 pockets in `FPC`) so the thickness over the stiffener stays G18: Z −3.05 to −3.015 | mm | Builder's choice (the drawing gives none), accepted by Tirta (Q19); face per Q23 | decided |
 | G41 | Passive-component block (`KeepOut_Passives`) | 20.00 (X) × 26.00 (Y) × 1.00 (Z), a placeholder keep-out for the passives. Its short edge is parallel to the board's short (33 mm) edge. Centred in X, and in Y between the two connector blocks: X −10.00 to +10.00, Y −13.91 to +12.09 (centre −0.91), Z −2.75 to −3.75 (on the PCB back) | mm | Tirta (Q22); position derived from G30, G31 | measured |
 
 **Method**
 - C10. [suggested] Put every Given in one FreeCAD spreadsheet (`Params`, one alias per G-id, e.g. `G1_glass_x`) and drive sketches from it, so the AC script and a reader can see every number in one place.
 - C11. [suggested] `Panel_AA` is a 27.00 × 27.00 body occupying the top 0.05 mm of the stack, with `Panel_Glass` pocketed under it; `Panel_Ledge` is the 31.80 × 3.54 strip at the bottom edge, full panel thickness (A5). Together they make the 31.80 × 37.32 × 0.85 envelope, and the AA and film outlines survive STEP export.
-- C12. [suggested] FPC path (A6): leave the glass bottom edge with the FPC's front face flush with the glass back face (Z −0.85), run straight in −Y, bend 180° so the outside of the fold reaches Y −26.76, run back in +Y with the FPC's front face against the PCB back plane (Z −2.75), and enter `Conn_FPC24` through its outer face. The unfolded centreline length is G10; what is left after the outer face is the insertion depth (about 4.3 mm with G20, G37).
+- C12. [suggested] FPC path (A6): leave the glass bottom edge with the FPC's contact face (the screen face, G19) flush with the glass back face (Z −0.85), run straight in −Y, bend 180° so the outside of the fold reaches Y −26.76, and run back in +Y with the contact face now away from the PCB and the stiffener resting on the PCB back plane (Z −2.75), so the tail's base is at Z −3.05 to −2.95 and the bend's centreline radius is 1.05. Enter `Conn_FPC24` through its outer face. The unfolded centreline length is G10; what is left after the outer face is the insertion depth (about 4.2 mm with G20, G37).
 - C13. [suggested] Give each object a distinct colour (glass grey, AA white, FPC amber, PCB the real board colour, spacers brass, keep-outs transparent red) so screenshots can be read at a glance.
 - C14. [suggested] `KeepOut_Back`: the PCB back outline (fillets and notch included) extruded from the PCB back to the 9-pin block's back face.
 
 **Rejected approaches (do not retry)**
-- C15. Fold reaching 2.0 past the PCB outline (Y −28.76): leaves only 0.28 mm of FPC to go into the connector, less than the 3.20 contact length (G16), so it can't be how the part sits (2026-12-06 path check, Appendix A).
+- C15. Fold reaching 2.0 past the PCB outline (Y −28.76): leaves only 0.16 mm of FPC to go into the connector, less than the 3.20 contact length (G16), so it can't be how the part sits (path check of 2026-12-06, redone 2026-12-16, Appendix A).
 
 ## 3. User Stories
 
@@ -138,8 +142,8 @@ All automated ACs are measured on the built model with the MCP tools (bounding b
 - **AC-2** (US-1, C6) Glass edges at X = ±15.90, Y = +15.90 and −21.42; front face at Z = 0 (G8).
 - **AC-3** (US-1) `Panel_AA`: 27.00 × 27.00, centred on X = 0, Y = 0, front face at Z = 0.
 - **AC-4** (US-1) `Panel_Ledge`: 31.80 × 3.54, from Y −21.42 to −17.88 (G23).
-- **AC-5** (US-2) FPC unfolded centreline length from the glass bottom edge to the tail end = 14.30 (G10), computed and shown in the build report; outside of the fold at Y −26.76 (G34); insertion depth into `Conn_FPC24` stated and ≥ 3.20 (G16); tail end at Y −18.78 ±0.01, inside `Conn_FPC24` (0.32 short of its inner face at Y −18.46); `FPC_Stiffener` 12.50 × 6.00 × 0.20 at the tail end, on the face away from the PCB (G39).
-- **AC-6** (US-5) `FPC_Contacts`: 24 solids, centre-to-centre pitch 0.50, pin 1 to pin 24 = 11.50, each 0.30 × 3.20, pin 1 at −X (G17), pin 1 centre at X −5.69 and pin 24 centre at X +5.81 (G38), each 0.035 thick from Z −2.785 to −2.75 (G40).
+- **AC-5** (US-2) FPC unfolded centreline length from the glass bottom edge to the tail end = 14.30 (G10), computed and shown in the build report; outside of the fold at Y −26.76 (G34); insertion depth into `Conn_FPC24` stated and ≥ 3.20 (G16); tail end at Y −18.90 ±0.01, inside `Conn_FPC24` (0.44 short of its inner face at Y −18.46); `FPC_Stiffener` 12.50 × 6.00 × 0.20 at the tail end, on the PCB-facing face, Z −2.95 to −2.75 (G39).
+- **AC-6** (US-5) `FPC_Contacts`: 24 solids, centre-to-centre pitch 0.50, pin 1 to pin 24 = 11.50, each 0.30 × 3.20, pin 1 at −X (G17), pin 1 centre at X −5.69 and pin 24 centre at X +5.81 (G38), each 0.035 thick from Z −3.05 to −3.015, on the face away from the PCB (G40).
 - **AC-7** (US-3) `PCB`: bounding box X 33.00, Y 48.00, Z = G37, back face at Z −2.75 (G28); four R2.50 corners; four Ø2.50 holes at G29; notch per G35; glass centred on the PCB (G27).
 - **AC-8** (US-4) `Conn_FPC24`, `Conn_9pin`: centred in X, back faces at 5.20 from the PCB front face, positions and footprints per G30, G31, Q16; `KeepOut_Passives` 20.00 × 26.00 × 1.00 at X −10.00 to +10.00, Y −13.91 to +12.09, Z −2.75 to −3.75 (G41); `KeepOut_Back` per C14.
 - **AC-9** (US-6) `cad/module.step` re-imported into a new document: same solid count and every bounding box within 0.01 of the source.
@@ -205,6 +209,9 @@ All automated ACs are measured on the built model with the MCP tools (bounding b
 - **Q22. Passive components.** (answered 2026-12-07)
   - **Answer:** a 26 × 20 × 1 mm placeholder block on the board back, centred between the FPC connector and the 9-pin interface, its short edge parallel to the board's short edge. Everything else stays as is. → G41, C5, C8, US-4, AC-8, AC-11
 
+- **Q23. FPC contact face.** (answered 2026-12-16)
+  - **Answer:** the contact pads are on the same face as the screen, as the v1 module's connector takes them and as the drawing (§4) shows. After the fold they face away from the PCB and the stiffener faces it. → G19, G39, G40, C12, AC-5, AC-6
+
 ### Open questions
 None.
 
@@ -244,5 +251,7 @@ None.
   | 2.0 past PCB outline | notch bottom | −1.72 mm: impossible |
   | 2.0 past notch bottom = flush with outline (Y −26.76) | PCB outline | **4.28 mm (A6)** |
   | 2.0 past notch bottom | notch bottom | 2.28 mm: shorter than the 3.20 contacts |
-- Block clearance check (2026-12-06, Q16, 0.5 footprint): spacer hexes reach X ±11.11 at most (5.77 across corners, any rotation); both blocks end at X ±8.25, so 2.86 mm clear. `Conn_9pin` Y +16.64..+21.24 and `Conn_FPC24` Y −23.06..−18.46 sit inside the board, `Conn_FPC24` 1.70 in from the notch bottom. The FPC tail (Y −18.78) ends 0.32 inside `Conn_FPC24`.
-- Passives block check (2026-12-07, Q22): the gap between the connector blocks' inner faces is Y −18.46 to +16.64 (35.10), centre −0.91; the midpoint of their outer faces is also −0.91, so "centred between" has one reading. `KeepOut_Passives` (Y −13.91 to +12.09) leaves 4.55 to each block. Spacers reach X ±11.11 at most, 1.11 clear of the block's X ±10.00; the FPC tail ends at Y −18.78, 4.87 short of it.
+- Block clearance check (2026-12-06, Q16, 0.5 footprint): spacer hexes reach X ±11.11 at most (5.77 across corners, any rotation); both blocks end at X ±8.25, so 2.86 mm clear. `Conn_9pin` Y +16.64..+21.24 and `Conn_FPC24` Y −23.06..−18.46 sit inside the board, `Conn_FPC24` 1.70 in from the notch bottom. The FPC tail (Y −18.90) ends 0.44 inside `Conn_FPC24`.
+- Contact face check (2026-12-16, Q23, drawing rendered at 900 dpi): the front view shows the contacts, labelled "1" at the left (−X) and "24" at the right; the bottom view shows the stiffener hatched.
+- FPC path check redone for Q23 (2026-12-16, bend centreline radius 1.05): straight 4.24 + bend 3.30 + straight 6.76 = 14.30, tail end Y −18.899, 4.16 mm past `Conn_FPC24`'s outer face. The 2026-12-06 table's other three readings become 0.16, −1.84 and 2.16 mm, so each still fails.
+- Passives block check (2026-12-07, Q22): the gap between the connector blocks' inner faces is Y −18.46 to +16.64 (35.10), centre −0.91; the midpoint of their outer faces is also −0.91, so "centred between" has one reading. `KeepOut_Passives` (Y −13.91 to +12.09) leaves 4.55 to each block. Spacers reach X ±11.11 at most, 1.11 clear of the block's X ±10.00; the FPC tail ends at Y −18.90, 4.99 short of it.

@@ -16,6 +16,7 @@ Form: an Umbrella of Spec-Driven Prototyping pipelines (spec → build → autom
 | `firmware/` | keychain firmware builds, upload contract, contract test | stage: firmware |
 | `cad/` | FreeCAD model of the display module (panel + driver board) and its STEP; the XIAO vendor STEP | stage: module CAD |
 | `assembly/` | both boards plus the 3D-printed enclosure, in FreeCAD (spec v0.7 Ready for the design build, nothing built) | stage: assembly |
+| `pcb/` | the custom PCB: raw panel + Espressif module on one board (spec v0.9, Ready for a v1 build, nothing built) | stage: custom PCB |
 | `bench/` | on-device results and hardware evidence (palette RAWs) | stage: bench |
 | `frames/` | Tirta's own photo frames, ready to send | product, kept |
 | `status/` | the Project status page and its preview images | report, regenerable |
@@ -30,6 +31,7 @@ Form: an Umbrella of Spec-Driven Prototyping pipelines (spec → build → autom
 | build or rebuild a firmware | [firmware/CONTEXT.md](firmware/CONTEXT.md) | its check |
 | build or rebuild the display module CAD | [cad/CONTEXT.md](cad/CONTEXT.md) | its check |
 | continue the assembly or enclosure: answer its open questions, or build it | [assembly/CONTEXT.md](assembly/CONTEXT.md) | Tirta's answers, then its check |
+| continue the custom PCB: answer its open questions, or build it | [pcb/CONTEXT.md](pcb/CONTEXT.md) | Tirta's answers, then its check |
 | add, swap or look up a physical part | [_shared/parts.md](_shared/parts.md) | — |
 | run or record a hardware test | [bench/CONTEXT.md](bench/CONTEXT.md) | Tirta's verdict |
 | change a requirement or fix a build problem | the spec in `specs/`, per its process note | a version bump + Changelog line |
