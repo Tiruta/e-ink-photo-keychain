@@ -1,0 +1,131 @@
+(footprint "BoardOutline_G17"
+  (version 20240108)
+  (generator "konnect")
+  (layer "F.Cu")
+  (descr "Board outline of the v1 bare driver board (spec G17): 33 x 48 mm, R2.5 corners, FPC notch 16.5 x 2.0. Origin = panel active-area centre.")
+  (attr board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+  (fp_line
+    (start -14 -21.24)
+    (end 14 -21.24)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "d95984c5-3f28-4a09-9025-055b96f13cf4")
+  )
+  (fp_arc
+    (start 14 -21.24)
+    (mid 15.767767 -20.507767)
+    (end 16.5 -18.74)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "fe39696c-0bee-4202-882c-f2627050cdd7")
+  )
+  (fp_line
+    (start 16.5 -18.74)
+    (end 16.5 24.26)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "4eedc3d0-6b29-4a57-a9bb-642dc8a63f55")
+  )
+  (fp_arc
+    (start 16.5 24.26)
+    (mid 15.767767 26.027767)
+    (end 14 26.76)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "e4deafd5-5076-483d-9b7b-3b7325e5dff7")
+  )
+  (fp_line
+    (start 14 26.76)
+    (end 8.25 26.76)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "2d09f1f2-4549-469f-8cf5-f93406230093")
+  )
+  (fp_line
+    (start 8.25 26.76)
+    (end 8.25 24.76)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "9308abb0-68ab-40b9-978a-b0383ebb41da")
+  )
+  (fp_line
+    (start 8.25 24.76)
+    (end -8.25 24.76)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "075802f1-2b70-4e22-90f5-2cbc3a317e6a")
+  )
+  (fp_line
+    (start -8.25 24.76)
+    (end -8.25 26.76)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "0d0efb3a-2f3b-4e9c-86c6-b96708d0399b")
+  )
+  (fp_line
+    (start -8.25 26.76)
+    (end -14 26.76)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "5ae40ac9-0dda-4700-b185-efdae8869b78")
+  )
+  (fp_arc
+    (start -14 26.76)
+    (mid -15.767767 26.027767)
+    (end -16.5 24.26)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "88e0bbf8-b7a2-4510-9b00-5a163cf3b0a0")
+  )
+  (fp_line
+    (start -16.5 24.26)
+    (end -16.5 -18.74)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "6c279c8b-7fa8-4c0a-adbb-d5d3d4e59d61")
+  )
+  (fp_arc
+    (start -16.5 -18.74)
+    (mid -15.767767 -20.507767)
+    (end -14 -21.24)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (layer "Edge.Cuts")
+    (uuid "43be1521-b0ce-43c4-9d11-53186bcb791f")
+  )
+)

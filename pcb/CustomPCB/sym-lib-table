@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "CustomPCB") (type "KiCad") (uri "${KIPRJMOD}/CustomPCB.kicad_sym") (options "") (descr ""))
+)

@@ -1,0 +1,599 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spec: Custom PCB (raw Spectra 6 panel + Espressif module on one board, USB-C powered)</title><style>body{font:15px/1.6 Georgia,'Times New Roman',serif;max-width:46em;margin:2.5em auto;padding:0 1em;color:#1f2328}
+h1{font-size:1.6em;margin-bottom:.2em}h2{font-size:1.2em;margin-top:2em;border-bottom:1px solid #ddd;padding-bottom:.2em}
+h3{font-size:1.02em;margin-top:1.4em}li{margin:.25em 0}table{border-collapse:collapse;font-size:.92em;margin:.8em 0}
+td,th{border:1px solid #ddd;padding:.3em .55em;text-align:left;vertical-align:top}code{font-size:.88em;background:#f4f4f4;padding:0 .2em}
+blockquote{color:#555;border-left:3px solid #ddd;margin:1em 0;padding:0 1em}
+sup.ref{white-space:nowrap;font-size:.62em;color:#8a8f98;margin-left:.15em;font-family:Helvetica,Arial,sans-serif;letter-spacing:.02em}
+span.tag{font:.7em Helvetica,Arial,sans-serif;color:#8a8f98;border:1px solid #d6d8dc;border-radius:3px;padding:0 .3em;margin-right:.3em;vertical-align:.15em}
+a.idin{font:.78em Helvetica,Arial,sans-serif;color:#8a8f98;text-decoration:none}
+sup.ref a,span.id{color:#8a8f98;text-decoration:none}
+span.id{font:600 .68em Helvetica,Arial,sans-serif;vertical-align:.35em;margin-right:.35em}
+.gen{font:12px Helvetica,Arial,sans-serif;color:#8a8f98;margin-bottom:1.5em}
+@media print{body{margin:0;max-width:none}a{color:inherit}}</style></head><body><h1>Spec: Custom PCB (raw Spectra 6 panel + Espressif module on one board, USB-C powered)</h1><div class="gen">Reader copy of custom-pcb-SPEC.md v0.9, generated 2026-12-16. Small grey labels are cross-reference IDs. Edit the SPEC.md, not this file.</div>
+<p>Spec version: 0.9 (2026-12-16) · Level: <strong>Full</strong> · Deliverable: <strong>code</strong> · Status: <strong>Ready for a v1 build — no open questions; <a class="idin" href="#A5">A5</a>, <a class="idin" href="#A6">A6</a> to be confirmed before the first order</strong></p>
+<blockquote>
+<p>Process note (Spec-Driven Prototyping): this spec is the only artifact we keep. Fix problems by editing this
+spec, then rebuild from scratch in a fresh session. Do not patch the output.</p>
+</blockquote>
+<h3>Changelog</h3>
+<ul>
+<li><strong>0.9 (2026-12-16):</strong> Build feedback from the first build session, before any building. <a class="idin" href="#G6">G6</a> had left out the boost circuit's input capacitor, datasheet <a class="idin" href="#C3">C3</a>: 1 µF/25 V from the inductor's 3.3 V end to ground. It is in the §7 reference circuit and the Waveshare schematic; it was dropped by mistake when <a class="idin" href="#G6">G6</a> was written in 0.1. Added to <a class="idin" href="#G6">G6</a>, with the total count of 1 µF capacitors.</li>
+<li><strong>0.8 (2026-12-16):</strong> Status set to Ready for a v1 build: Tirta asked for the kickoff prompt. No content change.</li>
+<li><strong>0.7 (2026-12-16):</strong> Tirta's answer to <a class="idin" href="#Q6">Q6</a>: keep the panel power switch on D5, the pad v1's PWR wire uses<sup class="ref"><a href="#C24">C24</a></sup>. It copies the v1 switch (SI2301 P-MOSFET, BSS138 driver), without the v1 regulator that PWR also enabled. Note for the firmware spec bump: keep the panel's signal lines low while the switch is off. <a class="idin" href="#Q15">Q15</a> (raw panel supply) becomes <a class="idin" href="#A6">A6</a>: it gates the first order, not the build.</li>
+<li><strong>0.6 (2026-12-16):</strong> Tirta's answers to <a class="idin" href="#Q7">Q7</a>, <a class="idin" href="#Q11">Q11</a>, <a class="idin" href="#Q12">Q12</a>, <a class="idin" href="#Q16">Q16</a>.<ul>
+<li>Fab: JLCPCB<sup class="ref"><a href="#C22">C22</a></sup>.</li>
+<li>No extra button<sup class="ref"><a href="#NG-8">NG-8</a></sup>.</li>
+<li>No hold-up circuit for an unplug mid-refresh: recovery is the firmware's job, for the firmware spec bump<sup class="ref"><a href="#NG-9">NG-9</a></sup>.</li>
+<li>The panel plugs into an FPC connector and is never soldered, so panels and boards can ship separately and a bad panel can be swapped<sup class="ref"><a href="#C23">C23</a></sup>. The builder proposes the connector and falls back to the v1 board's type.</li>
+<li><span class="id" id="Q6">Q6</span> stays open: Tirta asked what the panel power switch is; it is explained in <a class="idin" href="#Q6">Q6</a>.</li>
+</ul>
+</li>
+<li><strong>0.5 (2026-12-16):</strong> Tirta's answers to <a class="idin" href="#Q13">Q13</a>, <a class="idin" href="#Q14">Q14</a>, then a readiness check.<ul>
+<li>Route and chip: a XIAO ESP32-C6 soldered on the board back. <a class="idin" href="#D-1">D-1</a>, <a class="idin" href="#D-2">D-2</a>, <a class="idin" href="#D-5">D-5</a>, <a class="idin" href="#D-8">D-8</a> are rewritten for it (same IDs): our board has no USB, regulator or boot circuit of its own.</li>
+<li>The four Ø2.50 corner holes stay at the v1 positions, for M2.5 screws and the case<sup class="ref"><a href="#C21">C21</a>, <a href="#G20">G20</a>, <a href="#AC-13">AC-13</a></sup>.</li>
+<li>ACs added for the deliverables that had none: <a class="idin" href="#AC-10">AC-10</a> (BOM), <a class="idin" href="#AC-11">AC-11</a> (pin map), <a class="idin" href="#AC-12">AC-12</a> (test points), <a class="idin" href="#AC-14">AC-14</a> (XIAO footprint).</li>
+<li>The readiness check found the fab was never named, although <a class="idin" href="#AC-3">AC-3</a> and the BOM depend on it: new blocking <a class="idin" href="#Q16">Q16</a>. <a class="idin" href="#Q6">Q6</a>, <a class="idin" href="#Q7">Q7</a>, <a class="idin" href="#Q12">Q12</a> also shape the schematic, so they now block too. <a class="idin" href="#Q7">Q7</a> is narrowed, since the XIAO has its own BOOT and RESET buttons. <a class="idin" href="#Q10">Q10</a> becomes <a class="idin" href="#A5">A5</a>, checked on the bench before the first order.</li>
+</ul>
+</li>
+<li><strong>0.4 (2026-12-16):</strong> Price and availability research (Appendix B), done by a separate research session on 2026-12-16.<ul>
+<li>Applying Tirta's own rules to it gives the XIAO ESP32-C6: the <a class="idin" href="#C3">C3</a> is only 5.8 % cheaper as a XIAO, well short of <a class="idin" href="#C12">C12</a>'s 40 %, and 30 XIAOs are easy to buy. Proposed as the <a class="idin" href="#Q13">Q13</a> answer; Tirta confirms.</li>
+<li>The raw panel saves about $5 per unit at Waveshare's 10 to 49 price, not the $10 first estimated<sup class="ref"><a href="#G1">G1</a></sup>. It is also the supply risk: only Waveshare and AliExpress sellers list it (new <a class="idin" href="#Q15">Q15</a>).</li>
+<li>The XIAO <a class="idin" href="#C3">C3</a>, <a class="idin" href="#C6">C6</a> share one footprint, so <a class="idin" href="#D-8">D-8</a> is cheap on the XIAO route. Two <span class="tag">suggested</span> layout rules added: keep the v1 pin wiring<sup class="ref"><a href="#C19">C19</a></sup> and keep copper out from under the XIAO<sup class="ref"><a href="#C20">C20</a></sup>.</li>
+</ul>
+</li>
+<li><strong>0.3 (2026-12-16):</strong> Tirta's answers to <a class="idin" href="#Q5">Q5</a>, <a class="idin" href="#Q8">Q8</a>, <a class="idin" href="#Q9">Q9</a>.<ul>
+<li>Outline: the bare Waveshare driver board's outline, as measured for the module CAD: 33.00 × 48.00 mm, R2.50 corners, the FPC notch, the panel centred on it<sup class="ref"><a href="#G17">G17</a>, <a href="#AC-4">AC-4</a></sup>. Whether to keep its four mounting holes is new <a class="idin" href="#Q14">Q14</a>.</li>
+<li>Thickness: a standard 1.6 mm board<sup class="ref"><a href="#C17">C17</a></sup>. Target: the v1 display module's panel front to board back (2.75 mm) plus a XIAO soldered flat on the back (4.46 mm) = 7.21 mm<sup class="ref"><a href="#G18">G18</a>, <a href="#G19">G19</a>, <a href="#AC-4">AC-4</a></sup>.</li>
+<li>Deliverable settled as <code>code</code>: a KiCad project built through the Konnect KiCad MCP<sup class="ref"><a href="#C16">C16</a></sup>. Repository layout set<sup class="ref"><a href="#C15">C15</a></sup>.</li>
+</ul>
+</li>
+<li><strong>0.2 (2026-12-16):</strong> Promoted to a build spec at Tirta's request (Level Full, section 7 added as a draft); the deliverable <code>code</code> is proposed, not settled<sup class="ref"><a href="#Q8">Q8</a></sup>. Tirta's answers to <a class="idin" href="#Q1">Q1</a> to <a class="idin" href="#Q4">Q4</a>:<ul>
+<li>Goals and run size: thinner and smaller first, cheaper second, mainly through the raw panel; 10 to 30 units per order<sup class="ref"><a href="#C11">C11</a>, <a href="#G1">G1</a></sup>.</li>
+<li>Route: the XIAO soldered on is preferred; a bare castellated module is the fallback if XIAOs cannot be bought in that quantity. The final pick waits for the price and availability research (<a class="idin" href="#Q13">Q13</a>, Appendix B).</li>
+<li>Chip: the <a class="idin" href="#C3">C3</a> only if it is at least 40 % cheaper than the <a class="idin" href="#C6">C6</a> on the same route, otherwise the <a class="idin" href="#C6">C6</a>; availability can override price; one board for both chips if the pads allow<sup class="ref"><a href="#C12">C12</a>, <a href="#D-8">D-8</a></sup>.</li>
+<li>Assembly: the fab assembles everything except the ESP32 module, which is hand-soldered<sup class="ref"><a href="#C13">C13</a>, <a href="#C14">C14</a></sup>. That rules out modules with pads only underneath (C3-MINI-1, C6-MINI-1).</li>
+</ul>
+</li>
+<li><strong>0.1 (2026-12-15):</strong> Initial draft from Tirta's brief in chat (raw panel, all panel passives on our own board, a cheaper Espressif module soldered on, USB-C for power and programming), the panel datasheet (§3, §5, §6, §7), the Waveshare module schematic, the module CAD and assembly specs, and the 2026-12-14 first-flash log. The MCU comparison in Appendix A is the spec author's, for Tirta to accept or reject.</li>
+</ul>
+<hr />
+<h2>1. Problem Statement</h2>
+<p>The v1 keychain stacks two bought boards: the Waveshare driver board (33 × 48 mm, with a level shifter, a regulator, a 9-pin header and four standoffs) and a XIAO ESP32-C6, joined by nine loose wires bent 180°, which makes the printed case 16.9 mm thick. Most of the driver board exists to serve 5 V hosts and loose wiring that this product does not need. We want <strong>one custom PCB that carries the raw panel's FPC connector, the panel's boost circuit, an off-the-shelf Espressif module, USB-C and the 3.3 V supply</strong>, so a case v2 can be much thinner and smaller, in runs of 10 to 30 units.</p>
+<p><strong>Decision:</strong> Before the build, Tirta picks the module route and chip from the price and availability research (<a class="idin" href="#Q13">Q13</a>, Appendix B); the build then gives Tirta a board to order from a fab. The XIAO route is the default and is dropped for a bare castellated module only if XIAOs cannot be bought 30 at a time; the <a class="idin" href="#C3">C3</a> replaces the <a class="idin" href="#C6">C6</a> only if it is at least 40 % cheaper on the same route<sup class="ref"><a href="#C12">C12</a></sup>.</p>
+<h2>2. Constraints</h2>
+<p><strong>Hardware (Tirta's brief, 2026-12-15)</strong></p>
+<ul>
+<li><span class="id" id="C1">C1</span> The MCU is an Espressif part, so firmware can stay on both Arduino and ESP-IDF. Nordic and other families were considered and are out<sup class="ref"><a href="#NG-7">NG-7</a></sup>.</li>
+<li><span class="id" id="C2">C2</span> The panel is the raw Waveshare 1.54" e-Paper (E), SKU 35201: the same Spectra 6 panel as v1, bought without its driver board<sup class="ref"><a href="#G1">G1</a></sup>.</li>
+<li><span class="id" id="C3">C3</span> The MCU comes as a pre-made Espressif-compatible module with its own antenna, soldered flat onto our board. No chip-down ESP design: no crystal, flash or RF matching of our own<sup class="ref"><a href="#NG-2">NG-2</a></sup>.</li>
+<li><span class="id" id="C4">C4</span> Power comes only from USB-C, during an update. No battery (locked decision, <code>_shared/prototype-plan.md</code>).</li>
+<li><span class="id" id="C5">C5</span> The same USB-C port programs the MCU, from a PC, without an external adapter.</li>
+<li><span class="id" id="C6">C6</span> Everything the panel needs to run lives on our board: its boost circuit, its decoupling capacitors and its FPC connector (<a class="idin" href="#G5">G5</a> to <a class="idin" href="#G8">G8</a>).</li>
+</ul>
+<p><strong>Production (Tirta, 2026-12-16)</strong></p>
+<ul>
+<li><span class="id" id="C11">C11</span> Each order is 10 to 30 units, built with a PCB fab's assembly service. Goals in order: thinner and smaller than v1<sup class="ref"><a href="#G13">G13</a></sup>; then a lower cost per unit, mainly from buying the raw panel instead of the module (Tirta: about $10 saved per unit)<sup class="ref"><a href="#Q1">Q1</a></sup>.</li>
+<li><span class="id" id="C12">C12</span> Chip rule: the ESP32-C3 is used only if it is at least 40 % cheaper than the ESP32-C6 on the same route; otherwise the <a class="idin" href="#C6">C6</a>. If one is hard to buy in the <a class="idin" href="#C11">C11</a> quantity, availability decides<sup class="ref"><a href="#Q3">Q3</a></sup>.</li>
+<li><span class="id" id="C13">C13</span> The fab assembles every part on our board except the ESP32 module: the FPC connector, the panel circuit<sup class="ref"><a href="#G6">G6</a>, <a href="#G7">G7</a></sup> and, on the bare-module route, the USB-C, regulator and ESD parts<sup class="ref"><a href="#Q4">Q4</a></sup>.</li>
+<li><span class="id" id="C14">C14</span> The ESP32 module is hand-soldered with an iron, so its pads must be reachable at its edges: a XIAO, or a castellated module. Modules with pads only underneath (C3-MINI-1, C6-MINI-1, <a class="idin" href="#G15">G15</a>) are out<sup class="ref"><a href="#Q4">Q4</a></sup>.</li>
+</ul>
+<p><strong>Compatibility with earlier stages</strong></p>
+<ul>
+<li><span class="id" id="C7">C7</span> The upload page and its 28,800-byte frame contract do not change<sup class="ref"><a href="#G10">G10</a></sup>. The firmware is re-targeted by a firmware spec bump (new pin map, maybe a new chip), not rewritten here.</li>
+<li><span class="id" id="C8">C8</span> The firmware spec builds with both ESP-IDF and Arduino (fC1, fC2). The chosen MCU must have first-class support in both, or Tirta drops one of the two builds on purpose<sup class="ref"><a href="#Q3">Q3</a></sup>.</li>
+</ul>
+<p><strong>Repository layout</strong></p>
+<ul>
+<li><span class="id" id="C15">C15</span> All build outputs go in <code>pcb/</code>. Committed: the KiCad project files (<code>.kicad_pro</code>, <code>.kicad_sch</code>, <code>.kicad_pcb</code>, project symbol and footprint libraries), the BOM, the pin map, the STEP and <code>check.md</code>. Git-ignored: fab outputs regenerated from the project (Gerbers, drill and placement files, their zip), KiCad backups and caches (<code>*-backups/</code>, <code>fp-info-cache</code>, <code>*.lck</code>). The builder adds these patterns to <code>.gitignore</code>.</li>
+</ul>
+<p><strong>Tooling</strong></p>
+<ul>
+<li><span class="id" id="C16">C16</span> <span class="tag">mandated: Tirta's toolchain, 2026-12-16</span> The board is built in KiCad through the Konnect KiCad MCP (<code>mcp__konnect__*</code>). If Konnect does not answer, the build stops; no hand-written KiCad files instead<sup class="ref"><a href="#Q8">Q8</a></sup>.</li>
+</ul>
+<p><strong>Board (Tirta, 2026-12-16)</strong></p>
+<ul>
+<li><span class="id" id="C22">C22</span> The fab is JLCPCB: its published design rules, its assembly service and its parts library (LCSC part numbers)<sup class="ref"><a href="#Q16">Q16</a></sup>.</li>
+<li><span class="id" id="C24">C24</span> A panel power switch cuts the 3.3 V from the XIAO's 3V3 pad to the whole panel circuit (the panel's VDDIO, pin 15, and the boost inductor, as on v1), driven from D5: the pad v1 wires to the module's PWR pin. High = panel on, as on v1, so the firmware's power cycle (fC9) is unchanged<sup class="ref"><a href="#Q6">Q6</a></sup>.</li>
+<li><span class="id" id="C23">C23</span> The panel plugs into a 24-pin 0.5 mm FPC connector on our board and is never soldered: panels and boards ship to Indonesia separately, and a bad panel must be swappable. The builder proposes the connector; with no better candidate, it uses the same type as the v1 driver board's connector. It must match the panel's contact side after the fold (mG17, mG40), be stocked at JLCPCB, and stay inside the <a class="idin" href="#G19">G19</a> height<sup class="ref"><a href="#Q11">Q11</a></sup>.</li>
+<li><span class="id" id="C21">C21</span> Keep the v1 board's four Ø2.50 holes at the same corner positions<sup class="ref"><a href="#G20">G20</a></sup>, for M2.5 screws: the case needs them<sup class="ref"><a href="#Q14">Q14</a></sup>.</li>
+<li><span class="id" id="C17">C17</span> Standard 1.6 mm FR-4<sup class="ref"><a href="#Q9">Q9</a></sup>. The layer count is the builder's choice, stated in the build report.</li>
+<li><span class="id" id="C18">C18</span> The board outline and the panel's position on it are those of the v1 bare driver board<sup class="ref"><a href="#G17">G17</a></sup>, so the module CAD and the case work carry over<sup class="ref"><a href="#Q5">Q5</a></sup>.</li>
+</ul>
+<p><strong>Givens</strong>  (IDs from other specs carry a prefix, as in the assembly spec: <code>m</code> module CAD, <code>a</code> assembly, <code>f</code> firmware, <code>p</code> upload page; for example mG10 is module CAD spec <a class="idin" href="#G10">G10</a>.)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Quantity</th>
+<th>Value</th>
+<th>Unit</th>
+<th>Source</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="id" id="G1">G1</span></td>
+<td>Raw panel</td>
+<td>Waveshare SKU 35201 (module with driver board: 35486). Raw panel $7.49 each, $6.89 at 10 to 49; module $12.49, $11.89 at 10 to 49; saving about $5.00 per unit. No stock count shown</td>
+<td>USD</td>
+<td><code>waveshare-1in54e/RESOURCES.md</code>; Waveshare store, read 2026-12-16 (Appendix B)</td>
+<td>stated (seen)</td>
+</tr>
+<tr>
+<td><span class="id" id="G2">G2</span></td>
+<td>Panel glass outline</td>
+<td>31.80 × 37.32 × 0.85</td>
+<td>mm</td>
+<td>datasheet §3</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G3">G3</span></td>
+<td>Panel FPC</td>
+<td>24 contacts at 0.50 pitch, 12.50 wide, 14.30 from glass edge to tail end, 0.30 thick over a 6.0 mm PI stiffener</td>
+<td>mm</td>
+<td>mG10 to mG21</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G4">G4</span></td>
+<td>Panel supply</td>
+<td>VDD 2.4 to 3.6 V, 3.0 typical; logic inputs referenced to VDDIO</td>
+<td>V</td>
+<td>datasheet §6.2</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G5">G5</span></td>
+<td>Panel current during a refresh, and in deep sleep</td>
+<td>not published (left blank as "TBD" in the datasheet)</td>
+<td>mA, µA</td>
+<td>datasheet §6.2, §6.3</td>
+<td>open: measured on the bench<sup class="ref"><a href="#A5">A5</a></sup></td>
+</tr>
+<tr>
+<td><span class="id" id="G6">G6</span></td>
+<td>Panel boost circuit (reference)</td>
+<td>47 µH inductor from 3.3 V, with one 1 µF/25 V input capacitor from its 3.3 V end to ground (datasheet <a class="idin" href="#C3">C3</a>); AO3400 N-MOSFET, gate on GDR with 1 MΩ to ground; 2.2 Ω current-sense resistor on RESE; three MBR0530 Schottky diodes; one 1 µF/25 V charge-pump capacitor (datasheet <a class="idin" href="#C5">C5</a>). With <a class="idin" href="#G7">G7</a> that makes 13 capacitors of 1 µF/25 V in all</td>
+<td>–</td>
+<td>datasheet §7 application circuit; identical on the Waveshare module schematic</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G7">G7</span></td>
+<td>Panel decoupling (reference)</td>
+<td>one 1 µF/25 V capacitor to ground on each of pins 4, 5, 15, 16 and 18 to 24; VGH on pin 21, VGL on pin 23</td>
+<td>–</td>
+<td>datasheet §7</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G8">G8</span></td>
+<td>Panel pins needing care</td>
+<td>pins 1, 6, 7 NC, keep open; pin 8 BS0 low = 4-line SPI; pin 9 BUSY low = busy on this panel (the datasheet text says the reverse)</td>
+<td>–</td>
+<td>datasheet §5; Pi bench 2026-12-01 (fG14)</td>
+<td>stated; BUSY measured</td>
+</tr>
+<tr>
+<td><span class="id" id="G9">G9</span></td>
+<td>Driver-board parts v1 needs and v2 may drop</td>
+<td>TXB0108 level shifter (for 5 V hosts), ME6217C33 3.3 V LDO with enable on PWR, SI2301 + BSS138 power switch, BS switch, 9-pin header</td>
+<td>–</td>
+<td>Waveshare module schematic</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G10">G10</span></td>
+<td>Frame size</td>
+<td>28,800</td>
+<td>byte</td>
+<td>pG4; fG1</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G11">G11</span></td>
+<td>Firmware image size, display-test mode, ESP-IDF, <a class="idin" href="#C6">C6</a></td>
+<td>259,200 B (16.9 % of a 1,536,000 B partition)</td>
+<td>byte</td>
+<td><code>bench/2026-12-14-xiao-c6-first-flash/display-test.log</code></td>
+<td>measured</td>
+</tr>
+<tr>
+<td><span class="id" id="G12">G12</span></td>
+<td>Full refresh time</td>
+<td>27</td>
+<td>s</td>
+<td>datasheet; Pi bench: 4 refreshes in 125 s</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G13">G13</span></td>
+<td>v1 case thickness; width</td>
+<td>16.9; 40.0</td>
+<td>mm</td>
+<td>assembly first build, commit f06d908; aG18</td>
+<td>measured</td>
+</tr>
+<tr>
+<td><span class="id" id="G14">G14</span></td>
+<td>XIAO ESP32-C6</td>
+<td>20.95 × 17.78 × 1.25 board; 4.46 tall to the top of its USB-C</td>
+<td>mm</td>
+<td>aG7, aG8</td>
+<td>measured</td>
+</tr>
+<tr>
+<td><span class="id" id="G15">G15</span></td>
+<td>Espressif module sizes (candidates)</td>
+<td>ESP32-C3-MINI-1 and ESP32-C6-MINI-1: 13.2 × 16.6, pads on the underside. ESP32-C3-WROOM-02: 18.0 × 20.3 × 3.2, larger edge pads</td>
+<td>mm</td>
+<td>Espressif datasheets and KiCad library</td>
+<td>stated; heights of the MINI modules to be read from the datasheets</td>
+</tr>
+<tr>
+<td><span class="id" id="G16">G16</span></td>
+<td>USB-C plug overmold limit</td>
+<td>12.35 × 6.50</td>
+<td>mm</td>
+<td>aG20</td>
+<td>stated</td>
+</tr>
+<tr>
+<td><span class="id" id="G17">G17</span></td>
+<td>Board outline (v1 bare driver board)</td>
+<td>33.00 (X) × 48.00 (Y), R2.50 corners; FPC notch centred on the −Y edge, 16.50 wide × 2.00 deep; the panel centred on the board (margins 0.60 in X, 5.34 in Y)</td>
+<td>mm</td>
+<td>mG25, mG26, mG27, mG35</td>
+<td>measured</td>
+</tr>
+<tr>
+<td><span class="id" id="G18">G18</span></td>
+<td>v1 stack, panel front to board back</td>
+<td>2.75 = 0.85 panel + 0.30 tape gap + 1.60 board</td>
+<td>mm</td>
+<td>mG28, mG37</td>
+<td>measured</td>
+</tr>
+<tr>
+<td><span class="id" id="G20">G20</span></td>
+<td>Mounting holes</td>
+<td>4, Ø2.50, for M2.5 screws, each concentric with its R2.50 corner: centres 2.50 in from both edges, X ±14.00, Y +18.74 / −24.26 (same frame as <a class="idin" href="#G17">G17</a>)</td>
+<td>mm</td>
+<td>mG29</td>
+<td>measured</td>
+</tr>
+<tr>
+<td><span class="id" id="G19">G19</span></td>
+<td>Thickness target, panel front to the highest point on the board back</td>
+<td>7.21 = 2.75<sup class="ref"><a href="#G18">G18</a></sup> + 4.46 (XIAO, flat side to the top of its USB-C, <a class="idin" href="#G14">G14</a>)</td>
+<td>mm</td>
+<td>Tirta, 2026-12-16; arithmetic</td>
+<td>stated</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Method</strong></p>
+<ul>
+<li><span class="id" id="C25">C25</span> <span class="tag">suggested</span> Copy the v1 switch: SI2301 P-MOSFET with a 100 kΩ gate pull-up to 3.3 V, switched by a BSS138 whose gate takes D5 through 10 kΩ and has 100 kΩ to ground, so the panel stays off while D5 floats at boot (Waveshare module schematic). v1's ME6217 regulator, which PWR also enabled, is not needed<sup class="ref"><a href="#G9">G9</a></sup>.</li>
+<li><span class="id" id="C19">C19</span> <span class="tag">suggested</span> Wire the panel signals to the same XIAO pads as on v1 (D10 DIN, D8 CLK, D1 CS, D2 DC, D3 RST, D4 BUSY, D5 panel power; <code>_shared/prototype-plan.md</code>), so the <a class="idin" href="#C6">C6</a> firmware's pin settings stay the same. On a <a class="idin" href="#C3">C3</a>, D8 is a boot strapping pin (GPIO8): nothing on the panel side may hold it low at reset (Appendix B).</li>
+<li><span class="id" id="C20">C20</span> <span class="tag">suggested</span> No copper on our board under the XIAO except its edge pads: the <a class="idin" href="#C3">C3</a>, <a class="idin" href="#C6">C6</a> have test and battery pads underneath, not necessarily in the same places (Appendix B).</li>
+<li><span class="id" id="C9">C9</span> <span class="tag">suggested</span> Copy the panel circuit from the datasheet §7 reference<sup class="ref"><a href="#G6">G6</a>, <a href="#G7">G7</a></sup> value for value. The vendor guarantees the panel's behaviour only with its own controller and waveform; changing the boost parts is a risk with no gain at this size.</li>
+<li><span class="id" id="C10">C10</span> <span class="tag">suggested</span> Run the panel straight from the MCU's 3.3 V: no level shifter<sup class="ref"><a href="#G9">G9</a></sup>. Panel and MCU share one logic voltage<sup class="ref"><a href="#G4">G4</a></sup>.</li>
+</ul>
+<h2>3. Deliverables</h2>
+<ul>
+<li><span class="id" id="D-1">D-1</span> <span class="tag">must</span> The board is built for a Seeed XIAO ESP32-C6, soldered flat on the board back by its castellated edge pads<sup class="ref"><a href="#Q13">Q13</a></sup>. USB-C, the 3.3 V regulator and the BOOT and RESET buttons come with the XIAO; our board has none of its own.</li>
+<li><span class="id" id="D-2">D-2</span> <span class="tag">must</span> A schematic covering: the FPC connector and the <a class="idin" href="#G6">G6</a>/<a class="idin" href="#G7">G7</a> panel circuit; the XIAO's edge pads (5V, GND, 3V3, D0 to D10); the panel's 3.3 V taken from the XIAO's 3V3 pad, through the panel power switch<sup class="ref"><a href="#C24">C24</a>, <a href="#A5">A5</a></sup>.</li>
+<li><span class="id" id="D-3">D-3</span> <span class="tag">must</span> A PCB layout that sits behind the panel inside the <a class="idin" href="#G17">G17</a> outline and the <a class="idin" href="#G19">G19</a> height<sup class="ref"><a href="#C18">C18</a></sup>, with the module's antenna keep-out honoured and the FPC fold matching <a class="idin" href="#G3">G3</a>.</li>
+<li><span class="id" id="D-4">D-4</span> <span class="tag">must</span> A bill of materials for the fab's assembly service<sup class="ref"><a href="#C13">C13</a>, <a href="#C22">C22</a></sup>, every part with a manufacturer part number and the fab's own part number. The XIAO is listed as hand-soldered, not fab-assembled.</li>
+<li><span class="id" id="D-5">D-5</span> <span class="tag">should</span> A pin map for the firmware spec bump<sup class="ref"><a href="#C7">C7</a></sup>: for DIN, CLK, CS, DC, RST, BUSY and the panel power switch<sup class="ref"><a href="#C24">C24</a></sup>, the XIAO pad, the <a class="idin" href="#C6">C6</a> GPIO and the <a class="idin" href="#C3">C3</a> GPIO.</li>
+<li><span class="id" id="D-6">D-6</span> <span class="tag">should</span> A STEP model of the assembled board, for the case v2 in <code>assembly/</code>.</li>
+<li><span class="id" id="D-7">D-7</span> <span class="tag">should</span> Test points for the bench: 5 V, 3.3 V, VGH, VGL, BUSY, and the SPI lines.</li>
+<li><span class="id" id="D-8">D-8</span> <span class="tag">should</span> The same board also takes a XIAO ESP32-C3 with no change (Appendix B: same pads), so a <a class="idin" href="#C3">C3</a> can stand in if <a class="idin" href="#C6">C6</a> stock runs out<sup class="ref"><a href="#C12">C12</a>, <a href="#C19">C19</a>, <a href="#C20">C20</a></sup>.</li>
+</ul>
+<h2>4. Acceptance Criteria</h2>
+<p><em>Thresholds marked (Qn) are not set yet.</em></p>
+<ul>
+<li><span class="id" id="AC-1">AC-1</span> Every FPC pin is connected as in the datasheet §5 pin table and the §7 circuit, and pins 1, 6 and 7 are open<sup class="ref"><a href="#G8">G8</a></sup>. Checked line by line against the datasheet: 24 of 24 correct passes.<sup class="ref"><a href="#D-2">D-2</a>, <a href="#C6">C6</a></sup></li>
+<li><span class="id" id="AC-2">AC-2</span> The schematic's electrical rule check reports 0 errors.<sup class="ref"><a href="#D-2">D-2</a></sup></li>
+<li><span class="id" id="AC-3">AC-3</span> The layout's design rule check against JLCPCB's published rules<sup class="ref"><a href="#C22">C22</a></sup> reports 0 errors.<sup class="ref"><a href="#D-3">D-3</a></sup></li>
+<li><span class="id" id="AC-4">AC-4</span> In the build's STEP, fully fitted: no part of the board falls outside the <a class="idin" href="#G17">G17</a> outline, and from the panel front to the highest point on the board back measures 7.21 mm or less<sup class="ref"><a href="#G19">G19</a></sup>. Both read from the STEP and reported with the measured values.<sup class="ref"><a href="#D-3">D-3</a>, <a href="#D-6">D-6</a>, <a href="#C18">C18</a></sup></li>
+<li><span class="id" id="AC-5">AC-5</span> Needs device: a USB-C to USB-C cable from a phone charger powers the board, and so does a USB-A to USB-C cable. A board without CC resistors fails the first case.<sup class="ref"><a href="#C4">C4</a></sup></li>
+<li><span class="id" id="AC-6">AC-6</span> Needs device: a PC flashes the firmware over the board's USB-C with no adapter, and recovers a board whose firmware is broken, using only what is on the board.<sup class="ref"><a href="#C5">C5</a></sup></li>
+<li><span class="id" id="AC-7">AC-7</span> Needs device: the firmware's display test shows the factory frame and <code>out/face.bin</code> exactly as on v1 (fAC-6), five refreshes in a row with no failure.<sup class="ref"><a href="#C6">C6</a>, <a href="#C7">C7</a></sup></li>
+<li><span class="id" id="AC-8">AC-8</span> Needs device: a phone joins the keychain's network and uploads a frame from 1 m away with the board inside the case v2<sup class="ref"><a href="#A3">A3</a></sup>.<sup class="ref"><a href="#C7">C7</a></sup></li>
+<li><span class="id" id="AC-9">AC-9</span> Needs device: two boards from the same order, one fitted with a XIAO <a class="idin" href="#C6">C6</a> and one with a XIAO <a class="idin" href="#C3">C3</a>, each pass <a class="idin" href="#AC-6">AC-6</a>, <a class="idin" href="#AC-7">AC-7</a> with their own firmware build.<sup class="ref"><a href="#D-8">D-8</a></sup></li>
+<li><span class="id" id="AC-10">AC-10</span> Every BOM line has a manufacturer part number and the fab's part number, and the fab showed stock for at least 30 boards on the build date; the report gives the date and lists the extended (fee-charging) parts.<sup class="ref"><a href="#D-4">D-4</a>, <a href="#C13">C13</a></sup></li>
+<li><span class="id" id="AC-11">AC-11</span> Every pin-map line matches the schematic's net for that signal, checked from the netlist: 7 of 7 correct passes.<sup class="ref"><a href="#D-5">D-5</a>, <a href="#C19">C19</a></sup></li>
+<li><span class="id" id="AC-12">AC-12</span> Every test point named in <a class="idin" href="#D-7">D-7</a> is on the board, labelled on the silkscreen, and not under the XIAO.<sup class="ref"><a href="#D-7">D-7</a>, <a href="#C20">C20</a></sup></li>
+<li><span class="id" id="AC-13">AC-13</span> The four holes in the layout are Ø2.50 at the <a class="idin" href="#G20">G20</a> centres, each within 0.05 mm, read from the board file.<sup class="ref"><a href="#C21">C21</a></sup></li>
+<li><span class="id" id="AC-14">AC-14</span> The XIAO footprint lines up with the vendor STEP (<code>cad/</code> file "Seeed Studio XIAO ESP32-C6.step"): all 14 edge pads within 0.10 mm in the build's 3D model.<sup class="ref"><a href="#D-1">D-1</a></sup></li>
+</ul>
+<h2>5. Non-Goals</h2>
+<ul>
+<li><span class="id" id="NG-1">NG-1</span> <strong>No battery, no charging, no power path.</strong> Locked decision<sup class="ref"><a href="#C4">C4</a></sup>.</li>
+<li><span class="id" id="NG-2">NG-2</span> <strong>No chip-down ESP design.</strong> The module carries the crystal, flash and antenna<sup class="ref"><a href="#C3">C3</a></sup>.</li>
+<li><span class="id" id="NG-3">NG-3</span> <strong>No radio certification work</strong> beyond what the module already carries<sup class="ref"><a href="#A4">A4</a></sup>.</li>
+<li><span class="id" id="NG-4">NG-4</span> <strong>No change to the upload page</strong> or its frame format<sup class="ref"><a href="#C7">C7</a></sup>.</li>
+<li><span class="id" id="NG-5">NG-5</span> <strong>No firmware in this stage.</strong> The firmware spec is bumped for the new board after this one is built<sup class="ref"><a href="#C7">C7</a>, <a href="#D-5">D-5</a></sup>.</li>
+<li><span class="id" id="NG-6">NG-6</span> <strong>No case design here.</strong> The case v2 is an assembly-stage spec that reads this board's STEP<sup class="ref"><a href="#D-6">D-6</a></sup>.</li>
+<li><span class="id" id="NG-7">NG-7</span> <strong>No non-Espressif MCU</strong> (nRF, RP2040, STM32)<sup class="ref"><a href="#C1">C1</a></sup>.</li>
+<li><span class="id" id="NG-8">NG-8</span> <strong>No buttons of our own.</strong> The XIAO's BOOT and RESET are enough<sup class="ref"><a href="#Q7">Q7</a></sup>.</li>
+<li><span class="id" id="NG-9">NG-9</span> <strong>No hold-up circuit for an unplug mid-refresh.</strong> Recovering after one is the firmware's job, for the firmware spec bump<sup class="ref"><a href="#C7">C7</a>, <a href="#Q12">Q12</a></sup>.</li>
+</ul>
+<h2>6. Open Questions / Assumptions</h2>
+<h3>Questions (answered 2026-12-16)</h3>
+<ul>
+<li><span class="id" id="Q1">Q1</span> <strong>Why v2, and how many.</strong><ul>
+<li><strong>Answer:</strong> thinner and smaller first; cheaper second, mainly by buying the raw panel (about $10 saved per unit against the module; Waveshare lists the raw panel at about $9). Runs of 10 to 30 units, enough for a fab's assembly service. <a class="idin" href="#C11">C11</a>, <a class="idin" href="#G1">G1</a>, §1 Decision</li>
+</ul>
+</li>
+<li><span class="id" id="Q2">Q2</span> <strong>Bare module or XIAO carrier.</strong><ul>
+<li><strong>Answer:</strong> the XIAO soldered on is preferred; it may be hard to buy in bulk, so a bare module is the fallback. Final pick after the pricing research. → §1 Decision, <a class="idin" href="#Q13">Q13</a></li>
+</ul>
+</li>
+<li><span class="id" id="Q3">Q3</span> <strong>Which chip.</strong><ul>
+<li><strong>Answer:</strong> either works. The <a class="idin" href="#C3">C3</a> only if at least 40 % cheaper than the <a class="idin" href="#C6">C6</a>; otherwise the <a class="idin" href="#C6">C6</a>, or whichever is easier to buy. Make the board take both if possible.<sup class="ref"><a href="#C12">C12</a>, <a href="#D-8">D-8</a>, <a href="#AC-9">AC-9</a>, <a href="#Q13">Q13</a></sup></li>
+</ul>
+</li>
+<li>
+<p><span class="id" id="Q4">Q4</span> <strong>Who assembles it.</strong></p>
+<ul>
+<li><strong>Answer:</strong> the fab assembles the panel's support parts; the ESP32 module is soldered by hand, not by the fab.<sup class="ref"><a href="#C13">C13</a>, <a href="#C14">C14</a></sup></li>
+</ul>
+</li>
+<li>
+<p><span class="id" id="Q5">Q5</span> <strong>Outline.</strong></p>
+<ul>
+<li><strong>Answer:</strong> the outline of the v1 bare driver board, as measured for the module CAD.<sup class="ref"><a href="#G17">G17</a>, <a href="#C18">C18</a>, <a href="#AC-4">AC-4</a></sup></li>
+</ul>
+</li>
+<li><span class="id" id="Q8">Q8</span> <strong>Deliverable and tool.</strong><ul>
+<li><strong>Answer:</strong> <code>code</code>: a KiCad project built through the Konnect KiCad MCP. → header, <a class="idin" href="#C15">C15</a>, <a class="idin" href="#C16">C16</a></li>
+</ul>
+</li>
+<li><span class="id" id="Q9">Q9</span> <strong>Thickness.</strong><ul>
+<li><strong>Answer:</strong> a standard 1.6 mm board. Target thickness: the v1 module's panel front to board back, plus a XIAO soldered on the back: 2.75 + 4.46 = 7.21 mm.<sup class="ref"><a href="#C17">C17</a>, <a href="#G18">G18</a>, <a href="#G19">G19</a>, <a href="#AC-4">AC-4</a></sup></li>
+</ul>
+</li>
+<li><span class="id" id="Q13">Q13</span> <strong>Route and chip pick.</strong><ul>
+<li><strong>Answer:</strong> XIAO ESP32-C6, as proposed from the research (Appendix B). <a class="idin" href="#D-1">D-1</a>, <a class="idin" href="#D-2">D-2</a>, <a class="idin" href="#D-5">D-5</a>, <a class="idin" href="#D-8">D-8</a>, §1 Decision</li>
+</ul>
+</li>
+<li><span class="id" id="Q14">Q14</span> <strong>Mounting holes.</strong><ul>
+<li><strong>Answer:</strong> keep the four Ø2.50 holes for M2.5 screws at the v1 positions; the case needs them, and the outline stays anyway.<sup class="ref"><a href="#C21">C21</a>, <a href="#G20">G20</a>, <a href="#AC-13">AC-13</a></sup></li>
+</ul>
+</li>
+<li><span class="id" id="Q7">Q7</span> <strong>User button.</strong><ul>
+<li><strong>Answer:</strong> none for now; no extra buttons are needed.<sup class="ref"><a href="#NG-8">NG-8</a></sup></li>
+</ul>
+</li>
+<li><span class="id" id="Q11">Q11</span> <strong>FPC connector.</strong><ul>
+<li><strong>Answer:</strong> the builder proposes one; with no better candidate, the same type as the v1 board's. The panel must plug in, not be soldered: panels and boards ship separately, and a bad panel can be swapped. The connector's height is not a concern next to the XIAO's.<sup class="ref"><a href="#C23">C23</a></sup></li>
+</ul>
+</li>
+<li><span class="id" id="Q12">Q12</span> <strong>Unplugging mid-refresh.</strong><ul>
+<li><strong>Answer:</strong> not the board's job. The firmware must recover after one.<sup class="ref"><a href="#NG-9">NG-9</a></sup></li>
+</ul>
+</li>
+<li><span class="id" id="Q16">Q16</span> <strong>Which fab.</strong><ul>
+<li><strong>Answer:</strong> JLCPCB.<sup class="ref"><a href="#C22">C22</a>, <a href="#AC-3">AC-3</a>, <a href="#D-4">D-4</a></sup></li>
+</ul>
+</li>
+<li><span class="id" id="Q6">Q6</span> <strong>Panel power switch.</strong><ul>
+<li><strong>Answer:</strong> keep it, on D5, the pad v1's PWR wire uses.<sup class="ref"><a href="#C24">C24</a>, <a href="#C25">C25</a>, <a href="#D-2">D-2</a>, <a href="#D-5">D-5</a></sup></li>
+</ul>
+</li>
+</ul>
+<h3>Open questions</h3>
+<p>None.</p>
+<h3>Assumptions (treat as true until changed)</h3>
+<ul>
+<li><span class="id" id="A1">A1</span> The raw panel SKU 35201 has the same glass, FPC and pinout as the panel on the v1 module, so the module CAD Givens<sup class="ref"><a href="#G2">G2</a>, <a href="#G3">G3</a></sup> apply. ⚠ <em>Unconfirmed: measure the first raw panel against them; affects <a class="idin" href="#G2">G2</a>, <a class="idin" href="#G3">G3</a>, <a class="idin" href="#D-3">D-3</a>.</em></li>
+<li><span class="id" id="A2">A2</span> The board needs no 5 V logic anywhere: USB 5 V feeds only the regulator. ⚠ <em>Unconfirmed: Tirta confirms; affects <a class="idin" href="#C10">C10</a>.</em></li>
+<li><span class="id" id="A3">A3</span> The radio only needs to reach a phone held about 1 m away, so an antenna partly shadowed by the panel or a hand is acceptable. ⚠ <em>Unconfirmed: Tirta confirms the distance; affects <a class="idin" href="#AC-8">AC-8</a>, <a class="idin" href="#Q5">Q5</a>.</em></li>
+<li><span class="id" id="A5">A5</span> The XIAO <a class="idin" href="#C6">C6</a>'s 3V3 pad can supply the panel's refresh current on top of the chip's own load. ⚠ <em>Unconfirmed: the datasheet gives no panel current<sup class="ref"><a href="#G5">G5</a></sup>. Measure the v1 module's 3.3 V current during a full refresh, peak and average, and compare it with the XIAO's regulator rating before the first order; affects <a class="idin" href="#D-2">D-2</a>, <a class="idin" href="#AC-7">AC-7</a>.</em></li>
+<li><span class="id" id="A6">A6</span> Waveshare can supply 30 raw panels (SKU 35201) per order. Only Waveshare (no stock count shown) and AliExpress sellers list it (Appendix B). ⚠ <em>Unconfirmed: Tirta asks Waveshare before the first order; affects the order only, not the build.</em></li>
+<li><span class="id" id="A4">A4</span> These are personal units, not sold, so no FCC/CE testing is planned. ⚠ <em>Unconfirmed: Tirta confirms; affects <a class="idin" href="#NG-3">NG-3</a>.</em></li>
+</ul>
+<h2>7. Builder Instructions</h2>
+<ol>
+<li>Read the whole spec. Ask only what it does not answer, then wait for "go".</li>
+<li>Produce only a KiCad project through Konnect<sup class="ref"><a href="#C16">C16</a></sup>, in <code>pcb/</code><sup class="ref"><a href="#C15">C15</a></sup>. First check that Konnect answers (<code>mcp__konnect__get_installation_info</code>); if not, stop. No firmware, no case, no chip-down RF<sup class="ref"><a href="#NG-2">NG-2</a>, <a href="#NG-5">NG-5</a>, <a href="#NG-6">NG-6</a></sup>.</li>
+<li>Finish and check every <span class="tag">must</span> before starting any <span class="tag">should</span>.</li>
+<li>Copy the panel circuit from <a class="idin" href="#G6">G6</a>, <a class="idin" href="#G7">G7</a> value for value<sup class="ref"><a href="#C9">C9</a></sup>. List every other part value or number you introduce at the top of the build report, with its source.</li>
+<li>Pick only parts the fab can assemble in the <a class="idin" href="#C11">C11</a> quantity, except the hand-soldered module<sup class="ref"><a href="#C13">C13</a>, <a href="#C14">C14</a></sup>.</li>
+<li>Stop and report instead of improvising when: a Given disagrees with a datasheet you open; a part has no stock for 30 units; the board cannot fit the outline or the height<sup class="ref"><a href="#AC-4">AC-4</a></sup>; <a class="idin" href="#AC-2">AC-2</a> or <a class="idin" href="#AC-3">AC-3</a> still fails after 3 attempts (one attempt = one change plus a full ERC or DRC re-run).</li>
+<li>Output: the design files, the BOM<sup class="ref"><a href="#D-4">D-4</a></sup>, the pin map<sup class="ref"><a href="#D-5">D-5</a></sup>, the STEP<sup class="ref"><a href="#D-6">D-6</a></sup>, and <code>pcb/check.md</code> ending with a table: AC → pass/fail → evidence. Needs-device ACs are marked "bench" and left for <code>bench/</code>.</li>
+</ol>
+<h2>Appendix A: Findings so far</h2>
+<p><strong>MCU options (spec author's comparison, 2026-12-15; prices not checked, confirm on the supplier before choosing).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Native USB</th>
+<th>Arduino</th>
+<th>ESP-IDF</th>
+<th>Form</th>
+<th>Main cost</th>
+<th>Verdict so far</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESP8266 (ESP-12F etc.)</td>
+<td>no: needs a USB-serial bridge (CH340 class) and an auto-reset circuit</td>
+<td>yes (ESP8266 core)</td>
+<td>no: ESP8266 has its own, older SDK</td>
+<td>castellated, 16 × 24 mm, larger than the MINI modules</td>
+<td>bridge chip and parts cancel the chip saving; a 12-year-old part</td>
+<td>against: breaks <a class="idin" href="#C8">C8</a> and adds parts</td>
+</tr>
+<tr>
+<td>ESP32-C2 (ESP8684)</td>
+<td>no: needs a bridge</td>
+<td>not first-class: Arduino as an IDF component or a rebuilt core</td>
+<td>yes</td>
+<td>MINI-style modules</td>
+<td>same bridge problem</td>
+<td>against: breaks the easy Arduino build</td>
+</tr>
+<tr>
+<td>ESP32-C3 (C3-MINI-1, C3-WROOM-02)</td>
+<td>yes (USB Serial/JTAG)</td>
+<td>yes</td>
+<td>yes</td>
+<td>MINI 13.2 × 16.6, pads under (out by <a class="idin" href="#C14">C14</a>); WROOM-02 18 × 20.3, edge pads</td>
+<td>cheapest with native USB</td>
+<td>lowest sensible chip</td>
+</tr>
+<tr>
+<td>ESP32-C6 (C6-MINI-1, C6-WROOM-1)</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>MINI 13.2 × 16.6 (out by <a class="idin" href="#C14">C14</a>); WROOM-1 larger, edge pads</td>
+<td>slightly above <a class="idin" href="#C3">C3</a></td>
+<td>the firmware already runs on it<sup class="ref"><a href="#G11">G11</a></sup>; Wi-Fi 6 and Thread are unused</td>
+</tr>
+<tr>
+<td>XIAO ESP32-C6 as a module</td>
+<td>yes, plus its own USB-C, regulator and buttons</td>
+<td>yes</td>
+<td>yes</td>
+<td>castellated, 20.95 × 17.78, 4.46 tall</td>
+<td>a few dollars more per unit</td>
+<td>least design risk; v1 firmware unchanged except pins</td>
+</tr>
+</tbody>
+</table>
+<p>Why "downgrade" saves little here: the radio, not the CPU, sets the floor. Any part that does Wi-Fi SoftAP needs about the same module, antenna and 3.3 V supply. The real costs on the board are the bridge chip you add without native USB, and the time to design USB, power and boot circuitry you would otherwise get with the XIAO.</p>
+<p><strong>Things the brief did not mention that the board needs anyway:</strong> 5.1 kΩ pull-downs on both USB-C CC pins (without them a C-to-C charger gives no power, <a class="idin" href="#AC-5">AC-5</a>); ESD protection on the USB lines; a regulator sized for Wi-Fi transmit bursts plus a refresh, with bulk capacitance; access to the boot strap pin for recovery<sup class="ref"><a href="#AC-6">AC-6</a></sup>; the antenna keep-out (no copper under it, at a board edge, away from the panel).</p>
+<p><strong>Sources:</strong> panel datasheet <code>waveshare-1in54e/1.54inch_e-Paper_(E).pdf</code>; module schematic <code>waveshare-1in54e/repo/hardware/schematics/</code>; arduino-esp32 README on <a class="idin" href="#C2">C2</a> support; Espressif module datasheets and KiCad footprint library (sizes in <a class="idin" href="#G15">G15</a>).</p>
+<h2>Appendix B: Price and availability research (2026-12-16)</h2>
+<p>Done by a separate research session on 2026-12-16. Labels: <strong>seen</strong> = read on the live page that day; <strong>snippet</strong> = from a search-engine copy, page date unknown; <strong>est.</strong> = an estimate, never a quote. USD; shipping not included. Not readable that day: AliExpress (login wall), Tokopedia (no answer), LCSC and JLCPCB product pages (prices load by script).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Source</th>
+<th>Qty 1</th>
+<th>10+ tier</th>
+<th>Stock</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw panel 35201</td>
+<td>Waveshare</td>
+<td>$7.49</td>
+<td>$6.89 (10 to 49)</td>
+<td>not shown</td>
+<td>seen</td>
+</tr>
+<tr>
+<td>Module 35486</td>
+<td>Waveshare</td>
+<td>$12.49</td>
+<td>$11.89 (10 to 49)</td>
+<td>not shown</td>
+<td>seen</td>
+</tr>
+<tr>
+<td>XIAO ESP32-C3</td>
+<td>Seeed</td>
+<td>$4.90</td>
+<td>bulk quote form only</td>
+<td>not shown</td>
+<td>seen</td>
+</tr>
+<tr>
+<td>XIAO ESP32-C6</td>
+<td>Seeed</td>
+<td>$5.20</td>
+<td>bulk quote form only; $4.99 at 10+ on Hackster (snippet)</td>
+<td>not shown</td>
+<td>seen</td>
+</tr>
+<tr>
+<td>XIAO <a class="idin" href="#C3">C3</a> / <a class="idin" href="#C6">C6</a></td>
+<td>DigiKey SG</td>
+<td>$5.63 / $5.68</td>
+<td>–</td>
+<td>20,022 / 2,956</td>
+<td>seen</td>
+</tr>
+<tr>
+<td>XIAO <a class="idin" href="#C3">C3</a> / <a class="idin" href="#C6">C6</a></td>
+<td>Tokopedia</td>
+<td>about $9.38 / $9.52</td>
+<td>–</td>
+<td><a class="idin" href="#C6">C6</a> is a 30-day pre-order</td>
+<td>snippet</td>
+</tr>
+<tr>
+<td>C3-WROOM-02-N4</td>
+<td>DigiKey SG</td>
+<td>–</td>
+<td>$3.13 (10), $2.96 (25)</td>
+<td>4,460</td>
+<td>seen</td>
+</tr>
+<tr>
+<td>C6-WROOM-1-N4</td>
+<td>DigiKey SG</td>
+<td>–</td>
+<td>$4.73 (10), $4.48 (25)</td>
+<td>2,933; only 52 at LCSC</td>
+<td>seen</td>
+</tr>
+<tr>
+<td>C3-MINI-1-N4 / C6-MINI-1-N4</td>
+<td>DigiKey SG</td>
+<td>–</td>
+<td>$3.02 / $4.21 (10)</td>
+<td>3,736 / 588</td>
+<td>seen; out by <a class="idin" href="#C14">C14</a>; C3-MINI-1-N4 is Not For New Designs</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Per-unit estimate at 20 units</strong> = raw panel $6.89 + ESP32 part + our assembled board about $1.65 (est. from JLCPCB's published assembly fees, updated 2026-10-22: $8.18 setup, $1.53 stencil, $3.07 per extended part, $0.0016 per joint. Assumed: 2 extended parts, about 80 joints, about $0.45 of parts and about $5 for 20 bare boards. Gives about $2.51 / $1.65 / $1.36 per unit at 10 / 20 / 30). Shipping about $15 to $25 per order (est.).</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Per unit at 20 (est.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a) raw panel + XIAO <a class="idin" href="#C3">C3</a></td>
+<td>$13.44</td>
+</tr>
+<tr>
+<td>(b) raw panel + XIAO <a class="idin" href="#C6">C6</a></td>
+<td>$13.74</td>
+</tr>
+<tr>
+<td>(c) raw panel + C3-WROOM-02 + about $1.00 of USB, regulator and button parts</td>
+<td>$12.67</td>
+</tr>
+<tr>
+<td>(d) raw panel + C6-WROOM-1 + the same parts</td>
+<td>$14.27</td>
+</tr>
+<tr>
+<td>v1 for reference: module + XIAO <a class="idin" href="#C6">C6</a>, no custom board</td>
+<td>$17.09</td>
+</tr>
+</tbody>
+</table>
+<p><strong><a class="idin" href="#C12">C12</a> check (<a class="idin" href="#C3">C3</a> at least 40 % cheaper?):</strong> no, on every route. XIAO: (5.20 − 4.90) / 5.20 = 5.8 %. WROOM module alone: 33.8 %; with the added parts, 27.9 %.</p>
+<p><strong>Availability for 30 from Indonesia:</strong> XIAOs: easy (DigiKey SG holds thousands; Seeed states no limit). Bare WROOM modules: fine at DigiKey; thin at LCSC for the <a class="idin" href="#C6">C6</a>. <strong>Raw panel: the risk</strong><sup class="ref"><a href="#A6">A6</a></sup>. Indonesian marketplace XIAOs cost about 1.8 times Seeed's price.</p>
+<p><strong>One board for both XIAOs<sup class="ref"><a href="#D-8">D-8</a></sup>:</strong> the XIAO <a class="idin" href="#C3">C3</a>, <a class="idin" href="#C6">C6</a> are both 21 × 17.8 mm with the same 14 edge pads (5V, GND, 3V3, D0 to D10) in the same places; only the GPIO numbers behind the D pins differ, so each chip needs its own firmware build. On the <a class="idin" href="#C3">C3</a>, D8 (GPIO8) is a strapping pin<sup class="ref"><a href="#C19">C19</a></sup>. The <a class="idin" href="#C6">C6</a>'s strapping and RF-switch pins are not on the edge pads. The XIAO <a class="idin" href="#C3">C3</a> has no antenna on the board; it ships with an external U.FL antenna. Espressif lists C3-MINI-1 and C6-MINI-1 as pin-compatible; not checked further, since <a class="idin" href="#C14">C14</a> rules both out.</p>
+<p><strong>Hand-soldering note for the fallback:</strong> the WROOM modules have castellated edges, which an iron can reach, but also a centre ground pad. That pad needs a via from the back of our board or hot air.</p>
+<p><strong>Indonesia import (not in the totals):</strong> parcels up to USD 3 FOB pay no duty. From USD 3 to 1,500: 7.5 % duty plus about 11 % VAT (PMK 199/2019 and 96/2023, as summarised by PwC and DDTC). No 2026 change found.</p></body></html>

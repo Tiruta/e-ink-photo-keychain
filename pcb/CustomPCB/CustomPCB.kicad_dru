@@ -1,0 +1,33 @@
+(version 1)
+
+# JLCPCB limits that are stricter than this project's settings (spec AC-3).
+# Source: https://jlcpcb.com/capabilities/pcb-capabilities (read 2026-12-16; 2 layers, 1 oz).
+#
+# Only the stricter limits are here. A custom rule overrides the project's value, so adding
+# JLCPCB's looser minimums (track and clearance 0.10, via 0.15/0.25, edge 0.2) would
+# loosen the board's own 0.20 mm tracks and clearance, 0.3 mm holes and 0.5 mm edge margin.
+#
+# KiCad rules cannot check silkscreen line width (JLCPCB minimum 0.15 mm): check it by eye
+# or set it with Edit > Edit Text and Graphics Properties.
+
+(rule "JLC plated pad annular ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint annular_width (min 0.18mm)))
+
+(rule "JLC non-plated hole"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'")
+	(constraint hole_size (min 0.5mm)))
+
+(rule "JLC pad hole to hole"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.45mm)))
+
+(rule "JLC front legend text"
+	(layer "F.Silkscreen")
+	(constraint text_height (min 1.0mm))
+	(constraint text_thickness (min 0.15mm)))
+
+(rule "JLC back legend text"
+	(layer "B.Silkscreen")
+	(constraint text_height (min 1.0mm))
+	(constraint text_thickness (min 0.15mm)))
