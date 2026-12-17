@@ -2,7 +2,7 @@
 
 One job: build the FreeCAD model of the display module and the XIAO back to back, the cable space between them and the 3D-printable enclosure, from the assembly spec.
 
-**Where it stands:** case v1: the Status line of `../specs/module-assembly-SPEC.md`; v0.7 was built as a design build on 2026-12-15 (files in this folder). Case v2, for the custom PCB in `../pcb/`: `../specs/case-v2-SPEC.md`, a draft (2026-12-17); its build goes in `v2/` and reads `../pcb/CustomPCB.step` in place of the module and XIAO files below. The glass size must be measured before anything is printed, not before a build.
+**Where it stands:** case v1: the Status line of `../specs/module-assembly-SPEC.md`; v0.7 was built as a design build on 2026-12-15 (files in this folder). Case v2, for the custom PCB in `../pcb/`: `../specs/case-v2-SPEC.md`, v0.3 Ready for its design build (2026-12-17), a fork beside case v1, not its replacement; its build goes in `v2/` and reads `../pcb/CustomPCB.step` in place of the module and XIAO files below. The glass size must be measured before anything is printed, not before a build.
 
 ## Inputs
 - Reference (every run): `../specs/module-assembly-SPEC.md` (the whole job: decisions, Givens, open questions in §6, builder instructions in §7, findings in Appendix A)

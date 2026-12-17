@@ -15,7 +15,7 @@ Form: an Umbrella of Spec-Driven Prototyping pipelines (spec → build → autom
 | `out/` | the upload page's generated frames and reports | stage output, regenerable |
 | `firmware/` | keychain firmware builds, upload contract, contract test | stage: firmware |
 | `cad/` | FreeCAD model of the display module (panel + driver board) and its STEP; the XIAO vendor STEP | stage: module CAD |
-| `assembly/` | both boards plus the 3D-printed enclosure, in FreeCAD (case v1 built from spec v0.7; case v2 for the custom PCB: spec draft) | stage: assembly |
+| `assembly/` | both boards plus the 3D-printed enclosure, in FreeCAD (case v1 built from spec v0.7; case v2, a fork for the custom PCB: spec v0.3 Ready) | stage: assembly |
 | `bench/` | on-device results and hardware evidence (palette RAWs) | stage: bench |
 | `frames/` | Tirta's own photo frames, ready to send | product, kept |
 | `status/` | the Project status page and its preview images | report, regenerable |

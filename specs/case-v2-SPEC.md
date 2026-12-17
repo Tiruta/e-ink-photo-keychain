@@ -1,6 +1,6 @@
 # Spec: Case v2 (custom PCB with raw panel and XIAO ESP32-C6, in a 3D-printed clamshell)
 
-Spec version: 0.2 (draft, 2026-12-17) · Level: **Full** · Deliverable: **code** · Status: **Draft — 4 open questions, none blocking**
+Spec version: 0.3 (2026-12-17) · Level: **Full** · Deliverable: **code** · Status: **Ready for the design build — no open questions; glass (A3) and first boards (A2) to be measured before anything is printed**
 
 > Process note (Spec-Driven Prototyping, with the design-build exception Tirta approved for the assembly stage on
 > 2026-12-12): after the first full build, the same session may adjust the model at Tirta's request (C12 to C16).
@@ -9,6 +9,7 @@ Spec version: 0.2 (draft, 2026-12-17) · Level: **Full** · Deliverable: **code*
 > build only.
 
 ### Changelog
+- **0.3 (2026-12-17):** Tirta's answers to Q6 to Q9; Status set to Ready at Tirta's request. Case v2 is a fork beside case v1, not its replacement (§1, C23). Flat back cover (C17). USB-C at the top end accepted (C8). The custom-pcb spec files are pushed later (Q8), so the cG references and the Ø2.70 hole bump (G5) wait for that.
 - **0.2 (2026-12-17):** Tirta accepted the suggested answers to the five blocking questions (Q1 to Q5): about 1.5 mm walls on the front bosses with the screw heads on the back (C4, C11), Ø2.70 board holes through a custom-pcb spec bump (G5, NG-1), a non-structural front plate of about 1.5 mm over the board margins (C4), the glass centred on the panel (C14), no standoffs (C12). Remaining: Q6 to Q9.
 - **0.1 (2026-12-17):** Initial draft at Tirta's request, for the custom PCB in `pcb/` (custom-pcb spec v0.9, built 2026-12-16). The general goals carry over from the case v1 spec (`module-assembly-SPEC.md` v0.7): 3D printed, a smartwatch protector as the front glass, held through the board's four screw holes, two-part clamshell. Board geometry was measured from `pcb/CustomPCB.step` and `pcb/CustomPCB/CustomPCB.kicad_pcb` on 2026-12-17 (Givens G6 to G8).
 
@@ -18,7 +19,7 @@ Spec version: 0.2 (draft, 2026-12-17) · Level: **Full** · Deliverable: **code*
 
 Case v1 holds two bought boards joined by nine bent wires, which makes it 40.2 × 65.0 × 16.9 mm (G14). The custom PCB puts the raw panel on the front of one board and a XIAO ESP32-C6 flat on its back, with no cable and no standoffs. We are producing **a FreeCAD model of that board in a 3D-printable two-part case**, as thin and small as the board allows, with the look rules of case v1.
 
-**Decision:** This model lets Tirta settle the case v2 layout and look on screen. The board is not ordered yet (custom-pcb spec A1, A5, A6), so nothing is printed until the first boards arrive and are measured against the Givens (A2). It goes back to the start on the same triggers as case v1: the parts don't fit, the USB-C can't be plugged in, the case breaks in the drop test (AC-11), or the front fails the flush check (AC-10) or Tirta's look check (AC-6).
+**Decision:** This model lets Tirta settle the case v2 layout and look on screen. Case v2 is a fork for the custom PCB, kept beside case v1 (which stays the case for the bought module and XIAO), not its replacement. The board is not ordered yet (custom-pcb spec A1, A5, A6), so nothing is printed until the first boards arrive and are measured against the Givens (A2). It goes back to the start on the same triggers as case v1: the parts don't fit, the USB-C can't be plugged in, the case breaks in the drop test (AC-11), or the front fails the flush check (AC-10) or Tirta's look check (AC-6).
 
 ## 2. Constraints
 
@@ -43,7 +44,7 @@ Case v1 holds two bought boards joined by nine bent wires, which makes it 40.2 �
 - C14. [mandated: Tirta, Q4] The protector glass is centred on the panel glass, not on the picture, so the lip has the same width beyond the panel at the top and the bottom. The picture then sits 2.76 mm above the glass centre. (Q4)
 - C15. [suggested] The joint between frame and cover is a stepped lap, so no straight line of sight runs from outside into the case. The faces of the lap touch (AC-1). Lesson from the case v1 build, where the 0.20 mm gap left an open seam that showed the board edge.
 - C16. [suggested] Size the space behind the board for the thickest board the fab may deliver (G2), not the nominal one.
-- C17. [suggested] The back cover is flat. Making it thinner away from the XIAO would save little: the XIAO's USB-C, at the top end, already sets the thickness. (Q7)
+- C17. [mandated: Tirta, Q7] The back cover is flat. Making it thinner away from the XIAO would save little: the XIAO's USB-C, at the top end, already sets the thickness. (Q7)
 
 **Iteration in the build session** (exception to the no-patching rule; same rules as case v1)
 - C18. Iteration starts only after the first full build exists and its automated ACs have been run and reported.
@@ -53,7 +54,7 @@ Case v1 holds two bought boards joined by nine bent wires, which makes it 40.2 �
 - C22. [suggested] Keep the case dimensions in one FreeCAD spreadsheet that drives the model, so a small change is one cell.
 
 **Repository layout**
-- C23. Outputs live in `assembly/v2/`: `case-v2.FCStd`, `case-v2.step`, `CHANGES.md`, `BUILD-REPORT.md`, `check.md`. The build writes no other folder. The case v1 files in `assembly/` are not touched.
+- C23. Outputs live in `assembly/v2/`: `case-v2.FCStd`, `case-v2.step`, `CHANGES.md`, `BUILD-REPORT.md`, `check.md`. The build writes no other folder. The case v1 files in `assembly/` are not touched: case v1 stays its own line (Q6).
 
 **Givens**
 
@@ -121,17 +122,18 @@ Board values were measured on 2026-12-17 from `pcb/CustomPCB.step` (bounding box
 - **Q5. Standoffs.**
   - **Answer:** none; the board is clamped between the printed bosses. → C12
 
+- **Q6. Case v1.**
+  - **Answer:** v2 does not replace v1; it is an addition, a fork. Case v1 keeps its own final spec and print. → §1 Decision, C23
+- **Q7. Back cover shape.**
+  - **Answer:** flat. → C17
+- **Q8. The custom-pcb spec files.**
+  - **Answer:** Tirta pushes them later. Until then the cG references point to `pcb/custom-pcb-SPEC.html` (reader copy, v0.9), and the Ø2.70 hole bump waits. → G5, C1
+- **Q9. USB-C at the top end.**
+  - **Answer:** accepted; the loop goes at a top corner beside the recess, later. → C8
+
 ### Open questions
 
-None blocking.
-
-Needed before a build, but they do not change the overall shape.
-
-- **Q6. Case v1.** Will case v1 still get its final spec and print, or does v2 replace it? *(owner: Tirta)*
-  - Suggested: v2 replaces it. Case v1's model stays in `assembly/` as the record of the design build.
-- **Q7. Back cover shape.** Flat (C17), or stepped so it is thinner away from the XIAO? *(owner: Tirta)*
-- **Q8. The custom-pcb spec files.** `specs/custom-pcb-SPEC.md` and `module-cad-SPEC.md` v0.8 are not in the repository; only the HTML reader copy in `pcb/` is. Push them, so the cG references resolve? *(owner: Tirta)*
-- **Q9. USB-C at the top end.** The board fixes the USB-C at the +Y end, centred (custom-pcb spec, 2026-12-16), where case v1 had it on a long side. The keychain loop then goes at a top corner beside the recess (C8). Accept? *(owner: Tirta)*
+None.
 
 ### Assumptions (treat as true until changed)
 - **A1.** The panel front to board front is 1.15 mm on the new board too (the same tape as v1, G4). ⚠ *Unconfirmed: measure the first assembled board; affects G4, G8, AC-3.*

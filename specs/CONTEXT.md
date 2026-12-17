@@ -9,7 +9,7 @@ The only files kept across rebuilds (Spec-Driven Prototyping). Each spec carries
 | [module-cad-SPEC.md](module-cad-SPEC.md) | `cad/` | [cad/CONTEXT.md](../cad/CONTEXT.md) |
 | [module-cad-openscad-SPEC.md](module-cad-openscad-SPEC.md) | `cad/openscad/` | [cad/CONTEXT-openscad.md](../cad/CONTEXT-openscad.md) |
 | [module-assembly-SPEC.md](module-assembly-SPEC.md) | `assembly/` (case v1, v0.7, design build done 2026-12-15) | [assembly/CONTEXT.md](../assembly/CONTEXT.md) |
-| [case-v2-SPEC.md](case-v2-SPEC.md) | `assembly/v2/` (case v2 for the custom PCB; draft, nothing built) | [assembly/CONTEXT.md](../assembly/CONTEXT.md) |
+| [case-v2-SPEC.md](case-v2-SPEC.md) | `assembly/v2/` (case v2, a fork for the custom PCB; v0.3 Ready, nothing built) | [assembly/CONTEXT.md](../assembly/CONTEXT.md) |
 
 - To change one: edit it, bump the version, add a Changelog line, then run `python _tools/lint_spec.py specs/<file>`.
 - This folder is canonical. Refresh the claude.ai Project mirrors (`claude/*-SPEC.md`) after each bump.
