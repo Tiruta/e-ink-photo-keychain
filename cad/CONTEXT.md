@@ -2,6 +2,8 @@
 
 One job: build the FreeCAD model of the Waveshare 1.54" e-Paper Module (E) from the module CAD spec, and prove it with the automated ACs.
 
+**Pending (2026-12-16):** the spec is at v0.8 and waiting for a rebuild. The build here is v0.7, which has the ribbon's contact pads facing the PCB; they face away from it (spec Q23).
+
 ## Inputs
 - Reference (every run): `../specs/module-cad-SPEC.md` (the whole job; §7 is the builder instructions, the Givens table holds every dimension)
 - Reference (only to see which edge a Given refers to, spec C3): `../waveshare-1in54e/1.54inch_e-Paper_(E).pdf`, PDF page 7 only

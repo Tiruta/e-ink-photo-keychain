@@ -17,3 +17,16 @@ Desktop.ini
 
 # FreeCAD backups
 *.FCBak
+
+# KiCad: backups, caches, locks, local state (custom PCB spec C15)
+*-backups/
+fp-info-cache
+*.lck
+*.kicad_prl
+_autosave-*
+
+# Custom PCB fab outputs, regenerated from the project (C15)
+/pcb/fab/gerber/
+/pcb/fab/*.zip
+/pcb/fab/positions-kicad.csv
+/pcb/fab/CPL-jlcpcb.csv

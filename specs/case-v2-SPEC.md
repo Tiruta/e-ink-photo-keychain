@@ -1,6 +1,6 @@
 # Spec: Case v2 (custom PCB with raw panel and XIAO ESP32-C6, in a 3D-printed clamshell)
 
-Spec version: 0.3 (2026-12-17) · Level: **Full** · Deliverable: **code** · Status: **Ready for the design build — no open questions; glass (A3) and first boards (A2) to be measured before anything is printed**
+Spec version: 0.4 (2026-12-17) · Level: **Full** · Deliverable: **code** · Status: **Ready for the design build — no open questions; glass (A3) and first boards (A2) to be measured before anything is printed**
 
 > Process note (Spec-Driven Prototyping, with the design-build exception Tirta approved for the assembly stage on
 > 2026-12-12): after the first full build, the same session may adjust the model at Tirta's request (C12 to C16).
@@ -9,6 +9,7 @@ Spec version: 0.3 (2026-12-17) · Level: **Full** · Deliverable: **code** · St
 > build only.
 
 ### Changelog
+- **0.4 (2026-12-17):** `specs/custom-pcb-SPEC.md` (now v0.10, with the Ø2.70 holes) and `module-cad-SPEC.md` v0.8 are in the repository, so the cG and mG references resolve (Q8, G5). No change to the case.
 - **0.3 (2026-12-17):** Tirta's answers to Q6 to Q9; Status set to Ready at Tirta's request. Case v2 is a fork beside case v1, not its replacement (§1, C23). Flat back cover (C17). USB-C at the top end accepted (C8). The custom-pcb spec files are pushed later (Q8), so the cG references and the Ø2.70 hole bump (G5) wait for that.
 - **0.2 (2026-12-17):** Tirta accepted the suggested answers to the five blocking questions (Q1 to Q5): about 1.5 mm walls on the front bosses with the screw heads on the back (C4, C11), Ø2.70 board holes through a custom-pcb spec bump (G5, NG-1), a non-structural front plate of about 1.5 mm over the board margins (C4), the glass centred on the panel (C14), no standoffs (C12). Remaining: Q6 to Q9.
 - **0.1 (2026-12-17):** Initial draft at Tirta's request, for the custom PCB in `pcb/` (custom-pcb spec v0.9, built 2026-12-16). The general goals carry over from the case v1 spec (`module-assembly-SPEC.md` v0.7): 3D printed, a smartwatch protector as the front glass, held through the board's four screw holes, two-part clamshell. Board geometry was measured from `pcb/CustomPCB.step` and `pcb/CustomPCB/CustomPCB.kicad_pcb` on 2026-12-17 (Givens G6 to G8).
@@ -66,7 +67,7 @@ Board values were measured on 2026-12-17 from `pcb/CustomPCB.step` (bounding box
 | G2 | Board thickness | 1.60 nominal; up to 1.76 at the fab's ±10 % (the STEP models 1.51) | mm | custom-pcb spec C17; JLCPCB's stated tolerance, not re-read 2026-12-17 | stated |
 | G3 | Panel glass, on the board front | 31.80 × 37.32 × 0.85, centred on the board: X ±15.90, Y +15.90 / −21.42 | mm | cG2, cG17 | stated |
 | G4 | Panel front to board front | 1.15 (0.85 glass + 0.30 tape) | mm | cG18 | measured |
-| G5 | Board holes | 4, non-plated, at X ±14.00, Y +18.74 / −24.26, each concentric with its R2.50 corner. Ø2.50 in the built board; Ø2.70 after the custom-pcb spec bump Tirta accepted (Q2). The case is drawn for Ø2.70 | mm | cG20; KiCad board file; Tirta (Q2) | measured; Ø2.70 decided, not yet in the board |
+| G5 | Board holes | 4, non-plated, at X ±14.00, Y +18.74 / −24.26, each concentric with its R2.50 corner. Ø2.50 in the built board; Ø2.70 from custom-pcb spec v0.10 (Q2), not yet in the built board. The case is drawn for Ø2.70 | mm | cG20; KiCad board file; Tirta (Q2) | measured; Ø2.70 decided |
 | G6 | XIAO on the board back | board X ±8.89, Y −1.28 to +19.68, depth 1.335; shield X ±6.30, Y +2.37 to +12.97, depth 3.335; USB-C X ±4.47, Y +13.89 to +21.19 (face at +21.19, 0.05 inside the board edge), depth 0.345 to 4.545 | mm | board STEP | measured |
 | G7 | Other parts on the board back | L1 X −14.60 to −10.60, Y −12.20 to −8.20, depth 3.085; J1 (FPC connector) X ±7.75, Y −23.00 to −17.60, depth 2.085, mouth toward −Y; all others 1.345 deep or less; test points flat | mm | board STEP | measured |
 | G8 | Stack, panel front to the USB-C top | 7.295 nominal (1.15 + 1.60 + 4.545); 7.455 with a 1.76 board | mm | arithmetic from G2, G4, G6 | derived |
@@ -127,7 +128,7 @@ Board values were measured on 2026-12-17 from `pcb/CustomPCB.step` (bounding box
 - **Q7. Back cover shape.**
   - **Answer:** flat. → C17
 - **Q8. The custom-pcb spec files.**
-  - **Answer:** Tirta pushes them later. Until then the cG references point to `pcb/custom-pcb-SPEC.html` (reader copy, v0.9), and the Ø2.70 hole bump waits. → G5, C1
+  - **Answer:** Tirta pushes them later. Done 2026-12-17: both specs are in `specs/`, and the Ø2.70 holes are in custom-pcb spec v0.10. → G5, C1
 - **Q9. USB-C at the top end.**
   - **Answer:** accepted; the loop goes at a top corner beside the recess, later. → C8
 

@@ -4,8 +4,8 @@ One job: keep `index.html`, a one-page view of every output (3D models, firmware
 
 ## Inputs
 - Reference (every run): `../CONTEXT.md`, section "Status from disk" (where each fact lives)
-- Working (this run): the first lines of `../specs/*-SPEC.md`; `../cad/check.md`, `../cad/BUILD-REPORT.md`, `../cad/CONTEXT-openscad.md`; `../out/test-report.json`; `../firmware/check.md`, `../firmware/CONTEXT.md`; `../bench/`; `../_shared/prototype-plan.md` (Phases section only)
-- Working (previews, read by the script): `../cad/module.FCStd`, `../web/index.html`, `../web-test/fixtures/photos/face.jpg`, `../out/face.png`, `../out/dither-comparison-top-chroma1-bottom-chroma10.png`
+- Working (this run): the first lines of `../specs/*-SPEC.md`; `../cad/check.md`, `../cad/BUILD-REPORT.md`, `../cad/CONTEXT-openscad.md`; `../out/test-report.json`; `../firmware/check.md`, `../firmware/CONTEXT.md`, `../firmware/esp-idf/BUILD-REPORT.md`; `../assembly/check.md`, `../assembly/BUILD-REPORT.md`, `../assembly/CHANGES.md`; `../_shared/parts.md`; `../bench/`; `../_shared/prototype-plan.md` (Phases section only)
+- Working (previews, read by the script): `../cad/module.FCStd`, `../assembly/assembly.FCStd`, `../web/index.html`, `../web-test/fixtures/photos/face.jpg`, `../out/face.png`, `../out/dither-comparison-top-chroma1-bottom-chroma10.png`
 
 Do NOT load: `../_archive/`, `../firmware/*/build/`, source code beyond what the reports say.
 

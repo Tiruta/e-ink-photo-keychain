@@ -2,7 +2,7 @@
 
 One job: build the custom PCB from `../specs/custom-pcb-SPEC.md`. Plan phase 6; it feeds a case v2 in `../assembly/`.
 
-**Where it stands:** the Status line of `../specs/custom-pcb-SPEC.md`. v0.9 (2026-12-16) is built: a XIAO ESP32-C6 carrier for JLCPCB in `CustomPCB/`; checks and what to confirm before ordering are in `check.md`. Bench ACs are open.
+**Where it stands:** the Status line of `../specs/custom-pcb-SPEC.md`. v0.9 (2026-12-16) is built: a XIAO ESP32-C6 carrier for JLCPCB in `CustomPCB/`; checks and what to confirm before ordering are in `check.md`. Bench ACs are open. Spec v0.10 (2026-12-17) widens the four holes to Ø2.70 for case v2, so the board is rebuilt before the first order. `custom-pcb-SPEC.html` is still the v0.9 copy until it is regenerated.
 
 ## Inputs
 - Reference (every run): `../specs/custom-pcb-SPEC.md` (decisions, Givens, open questions in §6, builder instructions in §7, research in the appendices)
