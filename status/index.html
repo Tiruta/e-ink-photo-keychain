@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project status</title>
-<meta name="claude:search" content="Status board for an e-ink photo keychain build: every output so far, grouped into hardware 3D models, firmware and software builds, and specs. Shows rendered previews of the display module CAD and a screenshot of the photo upload page, with spec versions, build dates and check verdicts. Reads like an engineering drawing register or build tracker.">
+<meta name="claude:search" content="Status board for an e-ink photo keychain build: every output so far, grouped into hardware 3D models, firmware and software builds, parts and specs. Shows rendered previews of the display module and enclosure CAD and a screenshot of the photo upload page, with spec versions, build dates and check verdicts. Reads like an engineering drawing register or build tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -67,35 +67,36 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <header class="tb">
   <div>
     <h1>Project status</h1>
-    <p class="lede">E-ink photo keychain: Waveshare 1.54" Spectra 6 (E) + XIAO ESP32-C6. Everything built so far passes its automated checks except one upload-page AC; no device ACs have been run on the XIAO yet.</p>
+    <p class="lede">E-ink photo keychain: Waveshare 1.54" Spectra 6 (E) + XIAO ESP32-C6. The enclosure's first design build is done (40.2 × 65.0 × 16.9 mm) and the module CAD passed its caliper check. The XIAO ran its first display test on 2026-12-14. Still open: one upload-page AC, device-AC verdicts on the XIAO, the glass measurement before printing, and the custom PCB.</p>
   </div>
   <dl class="mono">
-    <dt>As of</dt><dd>2026-12-10</dd>
+    <dt>As of</dt><dd>2026-12-15</dd>
     <dt>Source</dt><dd>project folder, on disk</dd>
-    <dt>Bench sessions</dt><dd>0 on XIAO</dd>
+    <dt>Bench</dt><dd>CAD AC-10; XIAO log 12-14</dd>
   </dl>
 </header>
 
 <div class="phases" aria-label="Phases from the prototype plan">
-  <div class="ph y"><i></i><b>1 Bench bring-up</b><span>Panel done on Pi 4; XIAO port pending</span></div>
+  <div class="ph y"><i></i><b>1 Bench bring-up</b><span>Pi 4 12-01; XIAO first flash 12-14</span></div>
   <div class="ph g"><i></i><b>2 Upload page</b><span>Built 11-28</span></div>
   <div class="ph g"><i></i><b>3 Firmware</b><span>Both builds 12-06</span></div>
   <div class="ph"><i></i><b>4 Ghosting soak</b><span>Not started</span></div>
-  <div class="ph"><i></i><b>5 Case v1</b><span>Not started; module CAD ready</span></div>
-  <div class="ph"><i></i><b>6 Custom PCB</b><span>Not started</span></div>
+  <div class="ph y"><i></i><b>5 Case v1</b><span>Design build 12-15; not printed</span></div>
+  <div class="ph"><i></i><b>6 Custom PCB</b><span>Not started; KiCad next</span></div>
 </div>
 
 <h2>Hardware 3D models</h2>
 
 <article class="item">
   <div>
-    <div class="head"><h3>Display module (panel + driver board)</h3><span class="chip g">Current with spec v0.7</span><span class="chip y">AC-10 needs bench</span></div>
+    <div class="head"><h3>Display module (panel + driver board)</h3><span class="chip g">Current with spec v0.7</span><span class="chip g">AC-10 pass</span></div>
     <ul class="facts">
       <li>FreeCAD 1.1.4, built 2026-12-07 from <code>module-cad-SPEC.md</code> v0.7. 15 parts, 38 solids.</li>
-      <li>Automated ACs 12/12 pass (<code>cad/check.md</code>). AC-10, model vs the real module with calipers, is yours.</li>
+      <li>Automated ACs 12/12 pass (<code>cad/check.md</code>). AC-10, model vs the real module: pass, your statement on 2026-12-13 (<code>bench/2026-12-13-module-cad-ac10.md</code>); the readings themselves were not filed.</li>
       <li>Includes the v0.7 <code>KeepOut_Passives</code> block (20 × 26 × 1 mm, red in the back view).</li>
       <li>Outputs: <code>cad/module.FCStd</code>, <code>cad/module.step</code> (AP214, no part names: MCP export limit).</li>
-      <li class="note"><code>module.FCStd</code> was saved again 2026-12-08 00:04, 52 min after the STEP and report. Geometry change unknown; re-export the STEP if it matters.</li>
+      <li class="note"><code>module.FCStd</code> was saved again 2026-12-08 00:04, 52 min after the STEP. The assembly reads both; re-export the STEP if that save changed geometry.</li>
+      <li>XIAO ESP32-C6 vendor model added 2026-12-12 (<code>cad/Seeed Studio XIAO ESP32-C6.step</code>), checked against the real board. <code>xiao-nrf52840-plus-v2.step</code> is the wrong board and is not used.</li>
       <li class="note">Earlier FreeCAD build (spec v0.5) archived in <code>cad/_archive/freecad-v0.5/</code>.</li>
     </ul>
   </div>
@@ -115,13 +116,38 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
 </article>
 
-<article class="item flat empty">
-  <div class="head"><h3>Case v1 (printed)</h3><span class="chip">Not started</span></div>
-  <p class="note" style="margin:0">No folder or spec yet. Plan: sized to the raw panel (37.32 × 31.8 × ~1 mm) + cover lens, drawn against the module CAD.</p>
+<article class="item">
+  <div>
+    <div class="head"><h3>Assembly and enclosure (case v1)</h3><span class="chip g">Automated ACs pass</span><span class="chip y">Glass not measured</span><span class="chip">Not printed</span></div>
+    <ul class="facts">
+      <li>FreeCAD 1.1.4 design build, 2026-12-14/15, from <code>module-assembly-SPEC.md</code> v0.7, front-frame option A. Case <b>40.2 × 65.0 × 16.9 mm</b>, two printed parts (front frame, back cover), ABS.</li>
+      <li>XIAO sits back-to-back with the display module in a pocket in the cover; 9 wires bend 180° over the picture through an 8 mm cable space. Four M2.5 button-head screws each side into the module's standoffs; glass stuck on last.</li>
+      <li>Automated ACs pass (AC-1, 3, 4, 5, 9, model half of AC-10; three attempts). Look (AC-6): accepted for now, 2026-12-15. 3 mm front plate kept (16.9 mm, not 16.2).</li>
+      <li>Waiting for the printed final build: USB plug test (AC-2), drop test (AC-11), printed half of AC-10. No model changes logged yet in <code>assembly/CHANGES.md</code>.</li>
+      <li class="note">Glass size and corner radius are assumed (8 mm radius, A5): measure the Apple Watch Ultra 49 mm protector (candidate, not bought) before anything is printed.</li>
+      <li class="note">Outputs: <code>assembly/assembly.FCStd</code>, <code>assembly/assembly.step</code> (26 named parts), <code>BUILD-REPORT.md</code>, <code>check.md</code>.</li>
+    </ul>
+  </div>
+  <div class="pics">
+    <figure><img src="img/assembly-closed.png" alt="Rendered closed enclosure: dark printed case with the display behind a glass protector, two lower screw heads visible"><figcaption>Closed, front</figcaption></figure>
+    <figure><img src="img/assembly-inside.png" alt="Rendered inside view from the back: display module, XIAO in its pocket, cable space in yellow, screws, cover see-through"><figcaption>Inside, from the back (cover see-through)</figcaption></figure>
+  </div>
 </article>
+
 <article class="item flat empty">
   <div class="head"><h3>Custom PCB</h3><span class="chip">Not started</span></div>
-  <p class="note" style="margin:0">No folder or spec yet. Plan: FPC connector + panel boost + ESP32 module (C6 or C3, open) + USB-C, then case v2. A vendor model <code>cad/xiao-nrf52840-plus-v2.step</code> is on disk but no spec references it.</p>
+  <p class="note" style="margin:0">No folder, spec or schematic yet; KiCad schematic and PCB is the next workflow. Plan: FPC connector + panel boost + ESP32 module (C6 or C3, open) + USB-C, then case v2. Reference on disk: Waveshare's module schematic PDF in <code>waveshare-1in54e/repo/hardware/schematics/</code>.</p>
+</article>
+
+<article class="item flat">
+  <div>
+    <div class="head"><h3>Parts</h3><span class="chip g">4 in hand</span><span class="chip b">4 chosen</span><span class="chip y">1 candidate</span></div>
+    <ul class="facts">
+      <li><b>In hand:</b> display module, XIAO ESP32-C6, 4 hex standoffs, 9-wire cable with plug.</li>
+      <li><b>Chosen:</b> printed enclosure, hot glue or tape for the XIAO, M2.5 button-head screws, any USB-C cable.</li>
+      <li><b>Candidate:</b> front glass, Apple Watch Ultra 49 mm tempered protector. Source: <code>_shared/parts.md</code>.</li>
+    </ul>
+  </div>
 </article>
 
 <h2>Firmware and software</h2>
@@ -147,7 +173,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <article class="item flat">
   <div>
-    <div class="head"><h3>Keychain firmware</h3><span class="chip g">Both builds pass automated ACs</span><span class="chip y">AC-5 to AC-13, AC-15 need device</span></div>
+    <div class="head"><h3>Keychain firmware</h3><span class="chip g">Both builds pass automated ACs</span><span class="chip b">XIAO first flash 12-14</span><span class="chip y">Device AC verdicts not filed</span></div>
     <table class="stack">
       <thead><tr><th>Build</th><th>Built</th><th>Toolchain</th><th>Flash use</th><th>Automated</th></tr></thead>
       <tbody>
@@ -158,7 +184,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <ul class="facts">
       <li>Two modes (display test, full system), captive-portal plans A/B, clear-before-image off/white: 8 variants per framework, plus a watchdog hang test build.</li>
       <li>Upload contract shared by both: <code>firmware/CONTRACT.md</code> + <code>contract_test.py</code> (2026-11-29).</li>
-      <li>Panel driver, colour codes, packing and BUSY polarity confirmed on the Pi 4 bench (2026-12-01); nothing flashed to the XIAO yet.</li>
+      <li>Pi 4 bench (2026-12-01): panel driver, colour codes, packing and BUSY polarity confirmed.</li>
+      <li><b>XIAO first flash, 2026-12-14:</b> ESP-IDF display-test build (plan A, clear off), two runs, three refreshes. TurnOn BUSY 28.0 s each (G2 27 s ±30 %: in range), full C9 cycle 30.7 s (power up to PWR low), frame write 428 ms at 10 MHz SPI. The 180 s G3 refusal worked on BOOT. Source: <code>bench/2026-12-14-xiao-c6-first-flash/display-test.log</code>; no session file with AC verdicts yet, and the log doesn't show what the panel displayed.</li>
+      <li class="note">To check on the bench: the ESP-IDF build parks CS and DC high while PWR holds the module off (<code>esp-idf/BUILD-REPORT.md</code> #18), which may feed the unpowered module through its inputs. Not yet listed in the plan's risks.</li>
       <li>Ready to send: 8 photo frames in <code>frames/</code> (28,800 B each).</li>
     </ul>
   </div>
@@ -172,7 +200,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <tr><td><code>firmware-SPEC.md</code></td><td class="n">0.5 · 2026-12-05</td><td class="n">2026-12-05</td><td>Ready for a v1 build</td><td><span class="chip g">Current</span> both builds v0.5</td></tr>
     <tr><td><code>module-cad-SPEC.md</code></td><td class="n">0.7 · 2026-12-07</td><td class="n">2026-12-07</td><td>Ready for a v1 build</td><td><span class="chip g">Current</span> FreeCAD build v0.7</td></tr>
     <tr><td><code>module-cad-openscad-SPEC.md</code></td><td class="n">0.2 · 2026-12-07</td><td class="n">2026-12-07</td><td>Ready for a v1 build (route skipped)</td><td><span class="chip r">Stale</span> archived build v0.1</td></tr>
-    <tr><td>Case v1, custom PCB</td><td class="n">—</td><td class="n">—</td><td>No spec</td><td><span class="chip">Not started</span></td></tr>
+    <tr><td><code>module-assembly-SPEC.md</code></td><td class="n">0.7 · 2026-12-15</td><td class="n">2026-12-14</td><td>Ready for the design build; glass assumed</td><td><span class="chip g">Current</span> design build v0.7</td></tr>
+    <tr><td>Custom PCB</td><td class="n">—</td><td class="n">—</td><td>No spec</td><td><span class="chip">Not started</span></td></tr>
   </tbody>
 </table>
 
@@ -180,7 +209,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <summary>How to refresh this page</summary>
   <ol>
     <li>Ask Claude in the project to "refresh Project status". It follows <code>status/CONTEXT.md</code>.</li>
-    <li>Previews: <code>python -I _tools/status_previews.py</code> (FreeCAD → STL → OpenSCAD renders, headless Chrome screenshot) rewrites <code>status/img/</code>.</li>
+    <li>Previews: <code>python -I _tools/status_previews.py</code> (module and assembly: FreeCAD → STL → OpenSCAD renders; upload page: headless Chrome screenshot) rewrites <code>status/img/</code>.</li>
     <li>Facts: re-read the "Status from disk" sources in <code>CONTEXT.md</code>, edit <code>status/index.html</code>, then republish to the same artifact if you want it published.</li>
   </ol>
 </details>

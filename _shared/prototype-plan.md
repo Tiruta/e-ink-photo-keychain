@@ -65,4 +65,4 @@ Results:
 3. Firmware: `specs/firmware-SPEC.md` (v0.5): display-test and system modes, ESP-IDF and Arduino builds, upload contract per the page spec, 300 s watchdog. Test on iPhone + Android.
 4. Ghosting soak test (runs in background for weeks).
 5. Case v1 (printed). **Started 2026-12-12** as the assembly and enclosure: [specs/module-assembly-SPEC.md](../specs/module-assembly-SPEC.md), stage folder `assembly/`. It holds the whole display module and the XIAO, not the raw panel this line first named (changed 2026-12-06, module CAD spec Q15). Whether it counts as case v1 is that spec's Q24.
-6. Custom PCB: FPC connector + panel boost circuit + ESP32 module (C6 or C3, not decided) + USB-C → case v2.
+6. Custom PCB: FPC connector + panel boost circuit + ESP32 module (C6 or C3, not decided) + USB-C → case v2. **Started 2026-12-15**; draft build spec: [specs/custom-pcb-SPEC.md](../specs/custom-pcb-SPEC.md), stage folder `pcb/`.
